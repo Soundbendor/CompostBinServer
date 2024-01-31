@@ -3,7 +3,7 @@ from typing import Annotated
 from pydantic import BaseModel
 
 
-class CompostScan:
+class CompostScan(BaseModel):
     colorImage: Annotated[str, "S3 URI"]
     depthImage: Annotated[str, "S3 URI"]
     heatmapImage: Annotated[str, "S3 URI"]
