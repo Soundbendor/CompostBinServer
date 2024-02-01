@@ -1,0 +1,31 @@
+services: 
+
+  # MongoDB container connected to the mongoNetwork so we can communicate with FastAPI
+  mongodb:
+    image: mongodb/mongodb-community-server:latest
+    container_name: mongodb
+    networks:
+      - mongoNetwork
+    volumes:
+      - ../mongo.conf:/etc/mongo/mongo.conf
+      - /var/lib/mongo:/data:Z
+    command: --config /etc/mongo/mongo.conf
+  
+  # Build our local container connect it to the mongo bridge network and expose port 80 so we can access the API
+  fastapi:
+    build: .
+    ports:
+      - "80:80"
+    networks:
+      - mongoNetwork
+
+# Create a bridged network for FastAPI and MongoDB to communicate over
+networks:
+  mongoNetwork:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        -
+          subnet: 172.18.0.0/16
+          gateway: 172.18.0.1
