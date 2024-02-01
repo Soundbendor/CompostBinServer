@@ -1,3 +1,4 @@
+# Create our FastAPI and MongoDB service to run our containers
 services: 
 
   # MongoDB container connected to the mongoNetwork so we can communicate with FastAPI
@@ -33,7 +34,7 @@ networks:
           subnet: 172.18.0.0/16
           gateway: 172.18.0.1
 
-# Moved mongo.conf into a secrets file
+# Read mong.conf and the fastAPI .env file in as secrets
 secrets:
   mongoConfig:
     file: ./mongo.conf
