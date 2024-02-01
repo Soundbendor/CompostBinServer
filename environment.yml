@@ -1,0 +1,11 @@
+name: compost-bin-server
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - fastapi
+  - ca-certificates
+  - openssl
+  - loguru
+  - pymongo
+prefix: /home/theta/.mambaforge/envs/compost-bin-server
