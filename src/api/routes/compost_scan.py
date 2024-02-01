@@ -9,8 +9,8 @@ db = MongoDriver()
 
 
 @router.post(
-    "/api/model/detect",
-    description="Send data from Jetson device to database",
+    "/api/scan",
+    description="Update database with sensor scan from compost bin",
 )
 
 # TODO - Do we want to return anything besides 200 or 404?
