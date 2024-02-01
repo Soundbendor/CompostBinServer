@@ -11,4 +11,4 @@ class MongoDriver:
     # TODO What should this return?
     def insert_scan(self, scan: CompostScan) -> None:
         # TODO - Verify that Pydantic is dumping the model correctly
-        self.db["compost_entries"].insertOne(scan.model_dump(mode="json"))
+        self.db["compost_entries"].insert_one(scan.model_dump(mode="json"))
