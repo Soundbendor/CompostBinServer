@@ -1,5 +1,5 @@
 #code/Dockerfile
-FROM conda-forge/mambaforge-pypy3:latest
+FROM conda-forge/mambaforge3:latest
 
 WORKDIR /code
 
