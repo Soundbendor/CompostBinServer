@@ -8,4 +8,6 @@ dependencies:
   - openssl
   - loguru
   - pymongo
+  - uvicorn
+  - certifi
 prefix: /home/theta/.mambaforge/envs/compost-bin-server

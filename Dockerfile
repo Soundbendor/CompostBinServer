@@ -11,5 +11,5 @@ RUN /bin/bash -c "source activate compost-bin-server"
 
 COPY . /code
 
-CMD ["python3", "src/mongo_test.py"]
+CMD ["uvicorn", "fastapi_skeleton.main:app", "--proxy-headers", "--host", "0.0.0.0", "--port", "80"]
 
