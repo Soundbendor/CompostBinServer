@@ -1,5 +1,5 @@
 #code/Dockerfile
-FROM conda-forge/mambaforge3:latest
+FROM condaforge/miniforge3:latest
 
 WORKDIR /code
 
