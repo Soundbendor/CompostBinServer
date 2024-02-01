@@ -9,7 +9,7 @@ db = MongoDriver()
 
 
 @router.post(
-    "/api/scan",
+    "/scan",
     description="Update database with sensor scan from compost bin",
 )
 
