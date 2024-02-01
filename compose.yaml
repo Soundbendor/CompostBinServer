@@ -7,9 +7,10 @@ services:
     networks:
       - mongoNetwork
     volumes:
-      - ../mongo.conf:/etc/mongo/mongo.conf
       - /var/lib/mongo:/data:Z
-    command: --config /etc/mongo/mongo.conf
+    secrets:
+      - mongoConfig
+    command: --config /run/secrets/mongoConfig
   
   # Build our local container connect it to the mongo bridge network and expose port 80 so we can access the API
   fastapi:
@@ -29,3 +30,8 @@ networks:
         -
           subnet: 172.18.0.0/16
           gateway: 172.18.0.1
+
+# Moved mongo.conf into a secrets file
+secrets:
+  mongoConfig:
+    file: ./mongo.conf
