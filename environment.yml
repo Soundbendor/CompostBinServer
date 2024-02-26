@@ -10,4 +10,5 @@ dependencies:
   - pymongo
   - uvicorn
   - certifi
+  - python-multipart
 prefix: /home/theta/.mambaforge/envs/compost-bin-server

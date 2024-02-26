@@ -1,9 +1,8 @@
 from typing import Annotated
-from pydantic import BaseModel
 
 from fastapi import File, UploadFile
 
-class FileUpload(BaseModel):
+class FileUpload():
     colorImageFile: UploadFile
     depthImageFile: UploadFile
     heatmapImageFile: UploadFile

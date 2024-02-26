@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, UploadFile, File
 
-from src.models.file_upload import FileUpload
+# from src.models.file_upload import FileUpload
 from src.core import security
 
 router = APIRouter()
@@ -12,13 +12,18 @@ router = APIRouter()
 
 # TODO - Do we want to return anything besides 200 or 404?
 def file_upload(
-    scan: FileUpload, authenticated: bool = Depends(security.validate_request)
+    colorImageFile: bytes = File(),
+    depthImageFile: bytes = File(),
+    heatmapImageFile: bytes = File(),
+    topologyMapFile: bytes = File(),
+    voiceRecordingFile: bytes = File(),
+    authenticated: bool = Depends(security.validate_request)
 ):
     return {
         "status": True,
-        "colorImage": scan.colorImageFile.filename,
-        "depthImage": scan.depthImageFile.filename,
-        "heatmapImage": scan.heatmapImageFile.filename,
-        "topologyMap": scan.topologyMapFile.filename,
-        "voiceRecording": scan.voiceRecordingFile.filename
+        "colorImage": colorImageFile.filename,
+        "depthImage": depthImageFile.filename,
+        "heatmapImage": heatmapImageFile.filename,
+        "topologyMap": topologyMapFile.filename,
+        "voiceRecording": voiceRecordingFile.filename
         }
