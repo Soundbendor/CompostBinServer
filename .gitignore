@@ -1,2 +1,3 @@
 .env
 mongo.conf
+data/*

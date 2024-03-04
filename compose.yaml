@@ -22,6 +22,8 @@ services:
       - mongoNetwork
     secrets:
       - fastAPIConfig
+    volumes:
+      - ./data:/data
 
 # Create a bridged network for FastAPI and MongoDB to communicate over
 networks:

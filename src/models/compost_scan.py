@@ -19,3 +19,4 @@ class CompostScan(BaseModel):
     tvoc: float
     transcription: str
     userTrigger: bool
+    deviceID: int
