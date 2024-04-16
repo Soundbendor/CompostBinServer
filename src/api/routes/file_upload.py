@@ -24,6 +24,7 @@ async def file_upload(
     voiceRecordingFile: UploadFile,
     authenticated: bool = Depends(security.validate_request)
 ):
+    
     listOfFiles = [colorImageFile, depthImageFile, heatmapImageFile, topologyMapFile, voiceRecordingFile]
     returnDict = {
         "colorImage": "",
@@ -43,6 +44,7 @@ async def file_upload(
     if(not os.path.exists(outputDIR)):
         os.mkdir(outputDIR)
 
+    # This loop is responsible for assiging system file names to the generic descriptor i.e "colorImage"
     for i, file in enumerate(listOfFiles):
         if file:
             # Carve out our file name without the file extension

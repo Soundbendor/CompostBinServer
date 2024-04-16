@@ -17,13 +17,13 @@ services:
   fastapi:
     build: .
     ports:
-      - "80:80"
+      - "30080:80"
     networks:
       - mongoNetwork
     secrets:
       - fastAPIConfig
     volumes:
-      - ./data:/data
+      - /srv/data:/data
 
 # Create a bridged network for FastAPI and MongoDB to communicate over
 networks:
