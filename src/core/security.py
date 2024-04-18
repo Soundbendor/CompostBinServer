@@ -15,8 +15,17 @@ def validate_request(header: Optional[str] = Security(api_key)) -> bool:
         raise HTTPException(
             status_code=HTTP_400_BAD_REQUEST, detail=NO_API_KEY, headers={}
         )
-    if not secrets.compare_digest(header, str(config.API_KEY)):
+    
+    # Check if one of the keys in the list matched the key sent over
+    matched = False
+    for key in str(config.API_KEYS).split(","):
+        if secrets.compare_digest(header, key):
+            matched = True
+            break
+        
+    if not matched:
         raise HTTPException(
             status_code=HTTP_401_UNAUTHORIZED, detail=AUTH_REQ, headers={}
         )
-    return True
+    else:
+        return True

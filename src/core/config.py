@@ -7,7 +7,7 @@ API_PREFIX = "/api"
 
 config = Config("/run/secrets/fastAPIConfig")
 
-API_KEY: Secret = config("API_KEY", cast=Secret)
+API_KEYS: Secret = config("API_KEYS", cast=Secret)
 IS_DEBUG: bool = config("IS_DEBUG", cast=bool, default=False)
 
 DEFAULT_MODEL_PATH: str = config("DEFAULT_MODEL_PATH")
