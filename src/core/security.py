@@ -10,7 +10,6 @@ from src.core.messages import AUTH_REQ, NO_API_KEY
 
 api_key = APIKeyHeader(name="token", auto_error=False)
 
-
 def validate_request(header: Optional[str] = Security(api_key)) -> bool:
     if header is None:
         raise HTTPException(
