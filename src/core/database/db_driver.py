@@ -23,7 +23,7 @@ class MongoDriver:
             {"deviceID": int(deviceID)},
             {
                 "_id": 0,
-                "color_image": 1,
+                "colorImage": 1,
                 "weight_delta": 1,
                 "temperature": 1,
                 "humidity": 1,
