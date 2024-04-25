@@ -20,7 +20,7 @@ class MongoDriver:
 
     def read_scan(self, deviceID: str) -> Cursor:
         return self.db["compost_entries"].find(
-            {"deviceID": deviceID},
+            {"deviceID": int(deviceID)},
             {
                 "color_image": 1,
                 "weight_delta": 1,
@@ -30,4 +30,3 @@ class MongoDriver:
                 "transcription": 1,
             },
         )
-
