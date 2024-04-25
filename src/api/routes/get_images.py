@@ -15,7 +15,7 @@ router = APIRouter()
 db = MongoDriver()
 
 
-@router.get(
+@router.post(
     "/get_images",
     description="Get previous images uploaded from the compost bin",
 )
