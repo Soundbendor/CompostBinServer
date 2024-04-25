@@ -35,7 +35,7 @@ def _zipimgs(device_dir, paths: List[str]):
     zf = zipfile.ZipFile(s, "w")
 
     for img_name in paths:
-        zf.write(device_dir, img_name)
+        zf.write(f"{device_dir}{img_name}", img_name)
 
     zf.close()
     response = Response(
