@@ -19,10 +19,17 @@ db = MongoDriver()
     "/get_images",
     description="Get previous images uploaded from the compost bin",
 )
+def get_images(
+    deviceID: str,
+    image_names: List[str],
+    authenticated: bool = Depends(security.validate_request),
+):
+    device_dir = f"{STORAGE_DIR}{deviceID}/"
+    return _zipimgs(device_dir, image_names)
 
 
 # TODO: change filename based on timestamp
-def zipimgs(device_dir, paths: List[str]):
+def _zipimgs(device_dir, paths: List[str]):
     archive_name = "archive.zip"
     s = io.BytesIO()
     zf = zipfile.ZipFile(s, "w")
@@ -37,12 +44,3 @@ def zipimgs(device_dir, paths: List[str]):
         headers={"Content-Disposition": f"attachment;filename={archive_name}"},
     )
     return response
-
-
-def get_images(
-    deviceID: str,
-    image_names: List[str],
-    authenticated: bool = Depends(security.validate_request),
-):
-    device_dir = f"{STORAGE_DIR}{deviceID}/"
-    return zipimgs(device_dir, image_names)
