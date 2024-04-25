@@ -8,7 +8,7 @@ services:
     networks:
       - mongoNetwork
     volumes:
-      - /var/lib/mongo:/data:Z
+      - /home/beerya/mongo:/data/db:Z
     secrets:
       - mongoConfig
     command: --config /run/secrets/mongoConfig
