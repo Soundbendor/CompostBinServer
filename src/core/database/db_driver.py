@@ -22,6 +22,7 @@ class MongoDriver:
         return self.db["compost_entries"].find(
             {"deviceID": int(deviceID)},
             {
+                "_id": 0,
                 "color_image": 1,
                 "weight_delta": 1,
                 "temperature": 1,
