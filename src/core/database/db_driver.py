@@ -14,15 +14,15 @@ class MongoDriver:
         self.client = MongoClient("mongodb://mongodb", 27017)
         self.db = self.client["compost_bin_dev"]
 
-    # TODO What should this return?
     def insert_scan(self, scan: CompostScan) -> None:
         s = scan.model_dump(mode="json")
         s.update({"createdAt": datetime.now()})
         self.db["compost_entries"].insert_one(s)
 
-    def read_scan(self, deviceID: str, timestamp: str) -> Cursor:
+    def read_scan(self, deviceID: int, date_filter: str) -> Cursor:
+        dt = datetime.strptime(f"{date_filter}T00:00:00", "%Y-%m-%dT%H:%M:%S")
         return self.db["compost_entries"].find(
-            {"deviceID": int(deviceID)},
+            {"deviceID": int(deviceID), "createdAt": {"$gte": dt}},
             {
                 "_id": 0,
                 "colorImage": 1,

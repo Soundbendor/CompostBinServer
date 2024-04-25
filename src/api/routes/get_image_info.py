@@ -17,7 +17,7 @@ db = MongoDriver()
 # TODO: add time window with defaults
 def get_image_info(
     deviceID: int,
-    after_timestamp: str = "01-01-2023",
+    after_date: str = "01-01-2023",
     authenticated: bool = Depends(security.validate_request),
 ) -> List[dict]:
-    return [x for x in db.read_scan(deviceID)]
+    return [x for x in db.read_scan(deviceID, after_date)]
