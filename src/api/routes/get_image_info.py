@@ -1,0 +1,21 @@
+from typing import List
+
+from fastapi import APIRouter, Depends
+
+from src.core import security
+from src.core.database.db_driver import MongoDriver
+
+router = APIRouter()
+db = MongoDriver()
+
+
+@router.get(
+    "/get_image_info",
+    description="Get metadata about prior images and sensor scans",
+)
+
+# TODO: add time window with defaults
+def get_image_info(
+    deviceID: str, authenticated: bool = Depends(security.validate_request)
+) -> List[dict]:
+    return [x for x in db.read_scan(deviceID)]

@@ -1,6 +1,12 @@
+from typing import List, Tuple
+
 from pymongo import MongoClient
+from pymongo.cursor import Cursor
 
 from src.models.compost_scan import CompostScan
+
+STORAGE_DIR = "/data/"
+
 
 class MongoDriver:
     def __init__(self) -> None:
@@ -11,3 +17,17 @@ class MongoDriver:
     def insert_scan(self, scan: CompostScan) -> None:
         # TODO - Verify that Pydantic is dumping the model correctly
         self.db["compost_entries"].insert_one(scan.model_dump(mode="json"))
+
+    def read_scan(self, deviceID: str) -> Cursor:
+        return self.db["compost_entries"].find(
+            {"deviceID": deviceID},
+            {
+                "color_image": 1,
+                "weight_delta": 1,
+                "temperature": 1,
+                "humidity": 1,
+                "iaq": 1,
+                "transcription": 1,
+            },
+        )
+
