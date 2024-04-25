@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Tuple
 
 from pymongo import MongoClient
@@ -16,9 +17,11 @@ class MongoDriver:
     # TODO What should this return?
     def insert_scan(self, scan: CompostScan) -> None:
         # TODO - Verify that Pydantic is dumping the model correctly
-        self.db["compost_entries"].insert_one(scan.model_dump(mode="json"))
+        self.db["compost_entries"].insert_one(
+            scan.model_dump(mode="json").update({"createdAt": datetime.now()})
+        )
 
-    def read_scan(self, deviceID: str) -> Cursor:
+    def read_scan(self, deviceID: str, timestamp: str) -> Cursor:
         return self.db["compost_entries"].find(
             {"deviceID": int(deviceID)},
             {
