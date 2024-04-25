@@ -16,10 +16,9 @@ class MongoDriver:
 
     # TODO What should this return?
     def insert_scan(self, scan: CompostScan) -> None:
-        # TODO - Verify that Pydantic is dumping the model correctly
-        self.db["compost_entries"].insert_one(
-            scan.model_dump(mode="json").update({"createdAt": datetime.now()})
-        )
+        s = scan.model_dump(mode="json")
+        s.update({"createdAt": datetime.now()})
+        self.db["compost_entries"].insert_one(s)
 
     def read_scan(self, deviceID: str, timestamp: str) -> Cursor:
         return self.db["compost_entries"].find(
