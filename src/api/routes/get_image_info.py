@@ -22,7 +22,6 @@ def get_image_info(
     after_date: str = "2023-01-01",
     authenticated: bool = Depends(security.validate_request),
 ) -> Page[dict]:
-    # return paginate(db.read_scan(deviceID, after_date))
     dt = datetime.strptime(f"{after_date}T00:00:00", "%Y-%m-%dT%H:%M:%S")
     return paginate(
         collection=db.db["compost_entries"],

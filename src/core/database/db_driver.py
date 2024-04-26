@@ -19,21 +19,6 @@ class MongoDriver:
         s.update({"createdAt": datetime.now(), "lastModified": datetime.now()})
         self.db["compost_entries"].insert_one(s)
 
-    def read_scan(self, deviceID: int, date_filter: str) -> Cursor:
-        dt = datetime.strptime(f"{date_filter}T00:00:00", "%Y-%m-%dT%H:%M:%S")
-        return self.db["compost_entries"].find(
-            {"deviceID": int(deviceID), "createdAt": {"$gte": dt}},
-            {
-                "_id": 0,
-                "colorImage": 1,
-                "weight_delta": 1,
-                "temperature": 1,
-                "humidity": 1,
-                "iaq": 1,
-                "transcription": 1,
-            },
-        )
-
     def update_record(
         self, deviceID: int, image_name: str, annotation: List[dict]
     ) -> None:
