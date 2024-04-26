@@ -15,7 +15,7 @@ class FoodWasteDetector:
         img = cv2.imread(img_path)
         img = self._center_crop(img, 480, 480)
         img = self._scale_image(img)
-        return self.model.predict(img, save=True, imgz=640)
+        return self.model.predict(img, save=True, imgsz=640)
 
     def _center_crop(self, img, x, y) -> np.ndarray:
         h, w, *_ = img.shape
