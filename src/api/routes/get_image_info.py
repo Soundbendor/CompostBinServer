@@ -1,7 +1,8 @@
-from typing import List
+from datetime import datetime
 
 from fastapi import APIRouter, Depends
 from fastapi_pagination import Page, paginate
+from fastapi_pagination.ext.pymongo import paginate
 
 from src.core import security
 from src.core.database.db_driver import MongoDriver
@@ -21,4 +22,18 @@ def get_image_info(
     after_date: str = "2023-01-01",
     authenticated: bool = Depends(security.validate_request),
 ) -> Page[dict]:
-    return paginate([x for x in db.read_scan(deviceID, after_date)])
+    # return paginate(db.read_scan(deviceID, after_date))
+    dt = datetime.strptime(f"{after_date}T00:00:00", "%Y-%m-%dT%H:%M:%S")
+    return paginate(
+        collection=db.db["compost_entries"],
+        query_filter={"deviceID": int(deviceID), "createdAt": {"$gte": dt}},
+        filter_fields={
+            "_id": 0,
+            "colorImage": 1,
+            "weight_delta": 1,
+            "temperature": 1,
+            "humidity": 1,
+            "iaq": 1,
+            "transcription": 1,
+        },
+    )
