@@ -1,5 +1,4 @@
 import io
-import os
 import zipfile
 from typing import List
 
@@ -7,7 +6,6 @@ from fastapi import APIRouter, Depends, Response
 
 from src.core import security
 from src.core.database.db_driver import MongoDriver
-from src.models.heartbeat import HeartbeatResult
 
 STORAGE_DIR = "/data/"
 
@@ -28,7 +26,6 @@ def get_images(
     return _zipimgs(device_dir, image_names)
 
 
-# TODO: change filename based on timestamp
 def _zipimgs(device_dir, paths: List[str]):
     archive_name = "archive.zip"
     s = io.BytesIO()

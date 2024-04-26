@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Tuple
+from typing import List
 
 from pymongo import MongoClient
 from pymongo.cursor import Cursor
@@ -16,7 +16,7 @@ class MongoDriver:
 
     def insert_scan(self, scan: CompostScan) -> None:
         s = scan.model_dump(mode="json")
-        s.update({"createdAt": datetime.now()})
+        s.update({"createdAt": datetime.now(), "lastModified": datetime.now()})
         self.db["compost_entries"].insert_one(s)
 
     def read_scan(self, deviceID: int, date_filter: str) -> Cursor:
@@ -32,4 +32,12 @@ class MongoDriver:
                 "iaq": 1,
                 "transcription": 1,
             },
+        )
+
+    def update_record(
+        self, deviceID: int, image_name: str, annotation: List[dict]
+    ) -> UpdateResult:
+        self.db["compost_entries"].update_one(
+            {"deviceID": int(deviceID), "colorImage": image_name},
+            {"app_annotation": annotation},
         )
