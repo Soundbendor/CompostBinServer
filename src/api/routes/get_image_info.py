@@ -29,10 +29,16 @@ def get_image_info(
         filter_fields={
             "_id": 0,
             "colorImage": 1,
+            "segmentImage": 1,
+            "segmentResults": 1,
             "weight_delta": 1,
             "temperature": 1,
+            "pressure": 1,
             "humidity": 1,
             "iaq": 1,
+            "co2_eq": 1,
+            "tvoc": 1,
             "transcription": 1,
+            "deviceID": 1,
         },
     )
