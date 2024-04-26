@@ -76,6 +76,24 @@ async def file_upload(
 
     # Call CV on incoming image
     results = model.predict(f"{outputDIR}{returnDict['colorImage']}")
+
+    # Save results image to data directory
+    results_name = strftime(
+        f"{outputDIR}segmentImage_%Y-%m-%d--%H-%M-%S.png", gmtime(currentTime)
+    )
+    results_txt_name = strftime(
+        f"{outputDIR}results_%Y-%m-%d--%H-%M-%S.png", gmtime(currentTime)
+    )
+    results.save(results_name)
+    results.save_txt(results_txt_name)
+
+    returnDict.update(
+        {"segmentImage": results_name, "segmentResults": results_txt_name}
+    )
+
+    # Save labels and Masks objects to database
+    #   how to serialize masks?
+
     print(results)
 
     return returnDict
