@@ -36,8 +36,8 @@ class MongoDriver:
 
     def update_record(
         self, deviceID: int, image_name: str, annotation: List[dict]
-    ) -> UpdateResult:
+    ) -> None:
         self.db["compost_entries"].update_one(
             {"deviceID": int(deviceID), "colorImage": image_name},
-            {"app_annotation": annotation},
+            {"app_annotation": annotation, "lastModified": datetime.now()},
         )
