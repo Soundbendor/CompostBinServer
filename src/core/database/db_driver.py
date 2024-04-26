@@ -39,5 +39,5 @@ class MongoDriver:
     ) -> None:
         self.db["compost_entries"].update_one(
             {"deviceID": int(deviceID), "colorImage": image_name},
-            {"app_annotation": annotation, "lastModified": datetime.now()},
+            {"$set": {"app_annotation": annotation, "lastModified": datetime.now()}},
         )
