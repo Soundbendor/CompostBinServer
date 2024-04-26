@@ -155,6 +155,7 @@ dependencies:
   - nettle=3.9.1=h7ab15ed_0
   - numpy=1.26.4=py310hb13e2d6_0
   - ocl-icd=2.3.2=hd590300_1
+  - opencv=4.9.0=qt6_py310h681cb09_612
   - openexr=3.2.2=haf962dd_1
   - openh264=2.4.1=h59595ed_0
   - openjpeg=2.5.2=h488ebb8_0
