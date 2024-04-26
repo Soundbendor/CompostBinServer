@@ -3,8 +3,6 @@ FROM condaforge/miniforge3:latest
 
 WORKDIR /code
 
-RUN apt-get update && apt-get install ffmpeg libsm6 libxext6  -y
-
 COPY ./environment.yml /code/environment.yml
 
 RUN conda env create -f environment.yml
