@@ -258,5 +258,4 @@ dependencies:
   - zstd=1.5.5=hfc55251_0
   - pip:
       - fastapi-pagination==0.12.23
-      - opencv-python-headless==4.9.0.80
 prefix: /home/theta/.mambaforge/envs/compost-bin-server
