@@ -1,20 +1,13 @@
-import os
-from time import gmtime, strftime, time
-
 from fastapi import APIRouter, Depends, UploadFile
+from typing import Annotated
+from time import time, strftime, gmtime
+import os
 
 from src.core import security
-from src.services.detection_model import FoodWasteDetector
 
 OUTPUT_DIRECTORY = "/data/"
 
 router = APIRouter()
-# WARN: This is a nightmare!
-# We are reconstructing the model every time an image is uploaded.
-# This is very bad. We will move away from including CV inference
-# in the route logic once the inference server is online on HPC.
-model = FoodWasteDetector()
-
 
 @router.post(
     "/upload_files",
@@ -29,15 +22,10 @@ async def file_upload(
     heatmapImageFile: UploadFile,
     topologyMapFile: UploadFile,
     voiceRecordingFile: UploadFile,
-    authenticated: bool = Depends(security.validate_request),
+    authenticated: bool = Depends(security.validate_request)
 ):
-    listOfFiles = [
-        colorImageFile,
-        depthImageFile,
-        heatmapImageFile,
-        topologyMapFile,
-        voiceRecordingFile,
-    ]
+    
+    listOfFiles = [colorImageFile, depthImageFile, heatmapImageFile, topologyMapFile, voiceRecordingFile]
     returnDict = {
         "colorImage": "",
         "depthImage": "",
@@ -49,11 +37,11 @@ async def file_upload(
 
     outputDIR = f"{OUTPUT_DIRECTORY}{deviceID}/"
 
-    listOfKeys = list(returnDict.keys())
+    listOfKeys = list(returnDict.keys())    
     currentTime = time()
 
     # Create a new folder for the given device ID
-    if not os.path.exists(outputDIR):
+    if(not os.path.exists(outputDIR)):
         os.mkdir(outputDIR)
 
     # This loop is responsible for assiging system file names to the generic descriptor i.e "colorImage"
@@ -61,21 +49,15 @@ async def file_upload(
         if file:
             # Carve out our file name without the file extension
             fileSplit = file.filename.split("/")
-            file_name = fileSplit[len(fileSplit) - 1].split(".")
+            file_name = fileSplit[len(fileSplit)-1].split(".")
 
             # Format our new file name with the time and then read the contents from the uploaded file and write them to our new file
-            outputFile = strftime(
-                f"{file_name[0]}_%Y-%m-%d--%H-%M-%S.{file_name[1]}", gmtime(currentTime)
-            )
+            outputFile = strftime(f"{file_name[0]}_%Y-%m-%d--%H-%M-%S.{file_name[1]}",gmtime(currentTime))
             fileContents = await file.read()
             with open(f"{outputDIR}{outputFile}", "wb") as outFile:
                 outFile.write(fileContents)
             returnDict[listOfKeys[i]] = outputFile
         else:
             returnDict["status"] = False
-
-    # Call CV on incoming image
-    results = model.predict(f"{outputDIR}{returnDict['colorImage']}")
-    print(results)
 
     return returnDict
