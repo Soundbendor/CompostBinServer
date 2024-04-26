@@ -1,4 +1,5 @@
 import os
+import shutil
 from time import gmtime, strftime, time
 
 from fastapi import APIRouter, Depends, UploadFile
@@ -84,8 +85,8 @@ async def file_upload(
     results_txt_name = strftime(
         f"{outputDIR}results_%Y-%m-%d--%H-%M-%S.png", gmtime(currentTime)
     )
-    os.rename("runs/segment/predict/image0.jpg", results_name)
-    os.rename("runs/segment/predict/results.txt", results_txt_name)
+    shutil.copy("runs/segment/predict/image0.jpg", results_name)
+    shutil.copy("runs/segment/predict/results.txt", results_txt_name)
 
     returnDict.update(
         {"segmentImage": results_name, "segmentResults": results_txt_name}
