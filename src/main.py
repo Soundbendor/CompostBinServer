@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi_pagination import add_pagination
 
 from src.api.router import api_router
 from src.core.config import API_PREFIX, APP_NAME, APP_VERSION
@@ -16,3 +17,4 @@ def get_app() -> FastAPI:
 
 
 app = get_app()
+add_pagination(app)
