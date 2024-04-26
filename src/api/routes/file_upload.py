@@ -84,8 +84,8 @@ async def file_upload(
     results_txt_name = strftime(
         f"{outputDIR}results_%Y-%m-%d--%H-%M-%S.png", gmtime(currentTime)
     )
-    results.save(results_name)
-    results.save_txt(results_txt_name)
+    os.rename("runs/segment/predict/image0.jpg", results_name)
+    os.rename("runs/segment/predict/results.txt", results_txt_name)
 
     returnDict.update(
         {"segmentImage": results_name, "segmentResults": results_txt_name}

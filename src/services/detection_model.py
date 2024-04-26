@@ -16,7 +16,8 @@ class FoodWasteDetector:
         img = self._center_crop(img, 480, 480)
         img = self._scale_image(img)
         print("Image Processing Complete...")
-        return self.model.predict(img, save=True, imgsz=640)
+        # TODO: Save Masks instances somehow
+        return self.model.predict(img, save=True, save_txt=True, imgsz=640)
 
     def _center_crop(self, img, x, y) -> np.ndarray:
         h, w, *_ = img.shape
