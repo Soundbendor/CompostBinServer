@@ -85,8 +85,8 @@ async def file_upload(
     results_txt_name = strftime(
         f"{outputDIR}results_%Y-%m-%d--%H-%M-%S.png", gmtime(currentTime)
     )
+    shutil.copy("runs/segment/predict/image0.jpg", results_name)
     try:
-        shutil.copy("runs/segment/predict/image0.jpg", results_name)
         shutil.copy("runs/segment/predict/labels/image0.txt", results_txt_name)
     except FileNotFoundError:
         results_txt_name = "null.txt"
