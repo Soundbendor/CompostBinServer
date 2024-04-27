@@ -87,10 +87,10 @@ async def file_upload(
     )
     try:
         shutil.copy("runs/segment/predict/image0.jpg", results_name)
+        shutil.copy("runs/segment/predict/labels/image0.txt", results_txt_name)
     except FileNotFoundError:
         results_txt_name = "null.txt"
 
-    shutil.copy("runs/segment/predict/labels/image0.txt", results_txt_name)
     os.remove("runs/segment/predict/image0.jpg")
     os.remove("runs/segment/predict/labels/image0.txt")
 
