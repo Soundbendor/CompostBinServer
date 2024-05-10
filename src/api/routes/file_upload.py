@@ -83,16 +83,16 @@ async def file_upload(
         f"{outputDIR}segmentImage_%Y-%m-%d--%H-%M-%S.png", gmtime(currentTime)
     )
     results_txt_name = strftime(
-        f"{outputDIR}results_%Y-%m-%d--%H-%M-%S.png", gmtime(currentTime)
+        f"{outputDIR}results_%Y-%m-%d--%H-%M-%S.txt", gmtime(currentTime)
     )
-    shutil.copy("runs/segment/predict/image0.jpg", results_name)
     try:
+        shutil.copy("runs/segment/predict/image0.jpg", results_name)
         shutil.copy("runs/segment/predict/labels/image0.txt", results_txt_name)
         os.remove("runs/segment/predict/labels/image0.txt")
+        os.remove("runs/segment/predict/image0.jpg")
     except FileNotFoundError:
         results_txt_name = "null.txt"
-
-    os.remove("runs/segment/predict/image0.jpg")
+        results_name = "null.png"
 
     returnDict.update(
         {"segmentImage": results_name, "segmentResults": results_txt_name}
