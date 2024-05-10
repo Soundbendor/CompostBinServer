@@ -4,11 +4,11 @@ from pydantic import BaseModel
 
 
 class CompostScan(BaseModel):
-    colorImage: Annotated[str, "S3 URI"]
-    depthImage: Annotated[str, "S3 URI"]
-    heatmapImage: Annotated[str, "S3 URI"]
-    topologyMap: Annotated[str, "S3 URI"]
-    voiceRecording: Annotated[str, "S3 URI"]
+    colorImage: Annotated[str, "File Path"]
+    depthImage: Annotated[str, "File Path"]
+    heatmapImage: Annotated[str, "File Path"]
+    topologyMap: Annotated[str, "File Path"]
+    voiceRecording: Annotated[str, "File Path"]
     total_weight: float
     weight_delta: float
     temperature: float
@@ -19,4 +19,4 @@ class CompostScan(BaseModel):
     tvoc: float
     transcription: str
     userTrigger: bool
-    deviceID: int
+    deviceID: Annotated[str, "rPi Serial Number"]
