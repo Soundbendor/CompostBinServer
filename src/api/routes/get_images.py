@@ -1,6 +1,6 @@
 import io
 import zipfile
-from typing import List
+from typing import List, Annotated
 
 from fastapi import APIRouter, Depends, Response
 
@@ -18,7 +18,7 @@ db = MongoDriver()
     description="Get previous images uploaded from the compost bin",
 )
 def get_images(
-    deviceID: str,
+    deviceID: Annotated[str, "rPi Serial Number"],
     image_names: List[str],
     authenticated: bool = Depends(security.validate_request),
 ):

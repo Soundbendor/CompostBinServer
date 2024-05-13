@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Annotated
 
 from fastapi import APIRouter, Depends
 
@@ -14,7 +14,7 @@ db = MongoDriver()
     description="Update an image record with an annotation provided from the app",
 )
 def update_annotation(
-    deviceID: int,
+    deviceID: Annotated[str, "rPi Serial Number"],
     img_name: str,
     annotation: List[dict],
     authenticated: bool = Depends(security.validate_request),

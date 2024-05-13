@@ -20,7 +20,7 @@ class MongoDriver:
         self.db["compost_entries"].insert_one(s)
 
     def update_record(
-        self, deviceID: int, image_name: str, annotation: List[dict]
+        self, deviceID: str, image_name: str, annotation: List[dict]
     ) -> None:
         self.db["compost_entries"].update_one(
             {"deviceID": deviceID, "colorImage": image_name},

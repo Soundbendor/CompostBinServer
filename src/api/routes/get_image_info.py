@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from fastapi_pagination import Page, paginate
@@ -18,14 +19,14 @@ db = MongoDriver()
 
 # TODO: add time window with defaults
 def get_image_info(
-    deviceID: int,
+    deviceID: Annotated[str, "rPi Serial Number"],
     after_date: str = "2023-01-01",
     authenticated: bool = Depends(security.validate_request),
 ) -> Page[dict]:
     dt = datetime.strptime(f"{after_date}T00:00:00", "%Y-%m-%dT%H:%M:%S")
     return paginate(
         collection=db.db["compost_entries"],
-        query_filter={"deviceID": int(deviceID), "createdAt": {"$gte": dt}},
+        query_filter={"deviceID": str(deviceID), "createdAt": {"$gte": dt}},
         filter_fields={
             "_id": 0,
             "colorImage": 1,

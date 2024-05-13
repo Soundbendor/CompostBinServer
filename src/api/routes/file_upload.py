@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, UploadFile
 
 from src.core import security
 from src.services.detection_model import FoodWasteDetector
+from typing import Annotated
 
 OUTPUT_DIRECTORY = "/data/"
 
@@ -24,7 +25,7 @@ model = FoodWasteDetector()
 
 # TODO - Do we want to return anything besides 200 or 404?
 async def file_upload(
-    deviceID: str,
+    deviceID: Annotated[str, "rPi Serial Number"],
     colorImageFile: UploadFile,
     depthImageFile: UploadFile,
     heatmapImageFile: UploadFile,
