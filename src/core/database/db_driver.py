@@ -11,7 +11,15 @@ STORAGE_DIR = "/data/"
 
 class MongoDriver:
     def __init__(self) -> None:
-        self.client = MongoClient("mongodb://mongodb", 27017)
+
+        # Load username and password from file
+        with open("/run/secrets/mongoUsername", 'r') as file:
+            username = file.read().strip()
+
+        with open("/run/secrets/mongoPassword", 'r') as file:
+            password = file.read().strip()
+
+        self.client = MongoClient(f"mongodb://{username}:{password}@mongodb", 27017)
         self.db = self.client["compost_bin_dev"]
 
     def insert_scan(self, scan: CompostScan) -> None:
