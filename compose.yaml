@@ -4,7 +4,7 @@ services:
   # MongoDB container connected to the mongoNetwork so we can communicate with FastAPI
   mongodb:
     image: mongodb/mongodb-community-server:latest
-    container_name: 
+    container_name: mongodb
     # environment:
     #   - MONGODB_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongoUsername
     #   - MONGODB_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongoPassword
