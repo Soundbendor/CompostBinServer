@@ -6,8 +6,8 @@ services:
     image: mongodb/mongodb-community-server:latest
     container_name: mongodb
     environment:
-      - MONGO_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongoUsername
-      - MONGO_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongoPassword
+      - MONGODB_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongoUsername
+      - MONGODB_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongoPassword
     networks:
       - mongoNetwork
     volumes:
@@ -27,6 +27,8 @@ services:
       - mongoNetwork
     secrets:
       - fastAPIConfig
+      - mongoUsername
+      - mongoPassword
     volumes:
       - /srv/data:/data
 
