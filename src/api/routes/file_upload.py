@@ -1,12 +1,13 @@
 import os
 import shutil
 from time import gmtime, strftime, time
+from typing import Annotated
 
+import cv2
 from fastapi import APIRouter, Depends, UploadFile
 
 from src.core import security
-from src.services.detection_model import FoodWasteDetector
-from typing import Annotated
+from src.services.detection_model import FoodWasteDetector, _center_crop, _scale_image
 
 OUTPUT_DIRECTORY = "/data/"
 
@@ -75,6 +76,11 @@ async def file_upload(
             returnDict[listOfKeys[i]] = outputFile
         else:
             returnDict["status"] = False
+
+    # Overwrite image with scaled, cropped image
+    img = cv2.imread(f"{outputDIR}{returnDict['colorImage']}")
+    img = _scale_image(_center_crop(img, 480, 480))
+    cv2.imwrite(f"{outputDIR}{returnDict['colorImage']}", img)
 
     # Call CV on incoming image
     results = model.predict(f"{outputDIR}{returnDict['colorImage']}")
