@@ -21,9 +21,10 @@ db = MongoDriver()
 def get_image_info(
     deviceID: Annotated[str, "rPi Serial Number"],
     after_date: str = "2023-01-01",
+    after_time: str = "00:00:00",
     authenticated: bool = Depends(security.validate_request),
 ) -> Page[dict]:
-    dt = datetime.strptime(f"{after_date}T00:00:00", "%Y-%m-%dT%H:%M:%S")
+    dt = datetime.strptime(f"{after_date}T{after_time}", "%Y-%m-%dT%H:%M:%S")
     return paginate(
         collection=db.db["compost_entries"],
         query_filter={"deviceID": str(deviceID), "createdAt": {"$gte": dt}},
