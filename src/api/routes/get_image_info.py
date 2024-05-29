@@ -26,7 +26,7 @@ def get_image_info(
 ) -> Page[dict]:
     dt = datetime.strptime(f"{after_date}T{after_time}", "%Y-%m-%dT%H:%M:%S")
     return paginate(
-        collection=db.db["compost_entries"],
+        collection=db.scan_db["compost_entries"],
         query_filter={"deviceID": str(deviceID), "createdAt": {"$gt": dt}},
         filter_fields={
             "_id": 0,
