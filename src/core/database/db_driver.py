@@ -5,6 +5,7 @@ from pymongo import MongoClient
 from pymongo.cursor import Cursor
 
 from src.models.compost_scan import CompostScan
+from src.models.log_upload import LogUpload
 
 STORAGE_DIR = "/data/"
 
@@ -24,25 +25,24 @@ class MongoDriver:
         self.scan_db = self.client["compost_bin_dev"]
         self.log_db = self.client["compost_bin_logs"]
 
-    def insert_scan(self, scan: CompostScan) -> None:
+    def insert_scan(self, scan: CompostScan) -> bool:
         s = scan.model_dump(mode="json")
         s.update({"createdAt": datetime.now(), "lastModified": datetime.now()})
-        self.scan_db["compost_entries"].insert_one(s)
+        return self.scan_db["compost_entries"].insert_one(s).acknowledged
 
     def update_record(
         self, deviceID: str, image_name: str, annotation: List[dict]
-    ) -> None:
-        self.scan_db["compost_entries"].update_one(
+    ) -> bool:
+        return self.scan_db["compost_entries"].update_one(
             {"deviceID": deviceID, "colorImage": image_name},
             {"$set": {"app_annotation": annotation, "lastModified": datetime.now()}},
-        )
+        ).acknowledged
     
-    def insert_log(self, deviceID: str, log: str) -> None:
-        doc = {
-            "log": log,
-            "createdAt": datetime.now(), 
-            "lastModified": datetime.now()
-            }
+    def insert_log(self, log: LogUpload) -> bool:
+        dumpedLog = log.model_dump(mode="json")
+        deviceID = str(dumpedLog["deviceID"])
+        del dumpedLog["deviceID"]
 
+        dumpedLog.update({"createdAt": datetime.now(), "lastModified": datetime.now()})
         # Upload the log to a collection with the corresponding deviceID
-        self.log_db[deviceID].insert_one(doc)
+        return self.log_db[deviceID].insert_one(dumpedLog).acknowledged
