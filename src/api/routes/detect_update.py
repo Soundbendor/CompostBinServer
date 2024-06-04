@@ -12,7 +12,7 @@ router = APIRouter()
 
 # TODO - Do we want to return anything besides 200 or 404?
 def detect_update(
-    authenticated: bool = Depends(security.validate_request)
+    authenticated: bool = Depends(security.validate_webhook_request)
 ):
     
     return {"status": True, "isUpdate": True}
