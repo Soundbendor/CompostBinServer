@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Request, Header
 from typing import Annotated
+import os
 
 from src.core import security
 
@@ -12,9 +13,12 @@ router = APIRouter()
 )
 
 # TODO - Do we want to return anything besides 200 or 404?
-def detect_update(
+async def detect_update(
     request: Request,
     x_github_event: str = Header(...),
 ):
+    webhookBody = await request.json()
     
-    return {"status": True, "isUpdate": True}
+    # Set the last updated time to an environment variable 
+    os.environ["LAST_UPDATE_PUSHED"] = str(webhookBody["repository"]["pushed_at"])
+    return {"status": True}

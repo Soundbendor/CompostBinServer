@@ -9,7 +9,8 @@ from src.api.routes import (
     secure_heartbeat,
     update_annotation,
     upload_logs,
-    detect_update
+    detect_update,
+    check_for_updates
 )
 
 api_router = APIRouter()
@@ -22,3 +23,4 @@ api_router.include_router(get_images.router, tags=["get_images"])
 api_router.include_router(update_annotation.router, tags=["update_annotation"])
 api_router.include_router(upload_logs.router, tags=["diagnostics"])
 api_router.include_router(detect_update.router, tags=["diagnostics"])
+api_router.include_router(check_for_updates.router, tags=["diagnostics"])
