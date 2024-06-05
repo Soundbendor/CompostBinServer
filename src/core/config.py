@@ -7,8 +7,7 @@ API_PREFIX = "/api"
 
 config = Config("/run/secrets/fastAPIConfig")
 
-DEVICE_API_KEYS: Secret = config("DEVICE_API_KEYS", cast=Secret)
-GITHUB_API_KEYS: Secret = config("GITHUB_API_KEYS", cast=Secret)
+DEVICE_API_KEYS: Secret = config("API_KEYS", cast=Secret)
 IS_DEBUG: bool = config("IS_DEBUG", cast=bool, default=False)
 
 DEFAULT_MODEL_PATH: str = config("DEFAULT_MODEL_PATH")
