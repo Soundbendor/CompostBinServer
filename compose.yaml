@@ -5,17 +5,12 @@ services:
   mongodb:
     image: mongodb/mongodb-community-server:latest
     container_name: mongodb
-    environment:
-      - MONGODB_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongoUsername
-      - MONGODB_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongoPassword
     networks:
       - mongoNetwork
     volumes:
       - /home/beerya/mongo:/data/db:Z
     secrets:
       - mongoConfig
-      - mongoPassword
-      - mongoUsername
     command: --config /run/secrets/mongoConfig
   
   # Build our local container connect it to the mongo bridge network and expose port 80 so we can access the API
