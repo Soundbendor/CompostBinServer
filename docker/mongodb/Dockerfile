@@ -16,5 +16,5 @@ COPY ./backupDatabase.sh /code/backupDatabase.sh
 
 RUN chmod +x /code/backupDatabase.sh
 
-ENTRYPOINT cron && mongodb --config /run/secrets/mongoConfig
+CMD ["cron", "&&", "mongodb", "--config", "/run/secrets/mongoConfig"]
 
