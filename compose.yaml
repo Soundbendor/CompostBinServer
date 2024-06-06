@@ -12,6 +12,8 @@ services:
       - /home/beerya/mongoBackups:/data/backups:Z
     secrets:
       - mongoConfig
+      - mongoUsername
+      - mongoPassword
     command: --config /run/secrets/mongoConfig
   
   # Build our local container connect it to the mongo bridge network and expose port 80 so we can access the API
