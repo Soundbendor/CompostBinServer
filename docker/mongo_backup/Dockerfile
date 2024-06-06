@@ -14,5 +14,5 @@ RUN chmod 644 /etc/cron.d/backupDatabase
 COPY ./backupDatabase.sh /code/backupDatabase.sh
 RUN chmod +x /code/backupDatabase.sh
 
-CMD ["cron", "-f"]
+ENTRYPOINT cron -f
 
