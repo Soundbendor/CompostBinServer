@@ -5,17 +5,17 @@ services:
   mongodb:
     image: mongodb/mongodb-community-server:latest
     container_name: mongodb
-    # environment:
-    #   - MONGODB_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongoUsername
-    #   - MONGODB_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongoPassword
+    environment:
+      - MONGODB_INITDB_ROOT_USERNAME_FILE=/run/secrets/mongoUsername
+      - MONGODB_INITDB_ROOT_PASSWORD_FILE=/run/secrets/mongoPassword
     networks:
       - mongoNetwork
     volumes:
       - /home/beerya/mongo:/data/db:Z
     secrets:
       - mongoConfig
-      # - mongoPassword
-      # - mongoUsername
+      - mongoPassword
+      - mongoUsername
     command: --config /run/secrets/mongoConfig
   
   # Build our local container connect it to the mongo bridge network and expose port 80 so we can access the API
@@ -27,8 +27,8 @@ services:
       - mongoNetwork
     secrets:
       - fastAPIConfig
-      # - mongoUsername
-      # - mongoPassword
+      - mongoUsername
+      - mongoPassword
     volumes:
       - /srv/data:/data
 
@@ -45,10 +45,10 @@ networks:
 
 # Read mong.conf and the fastAPI .env file in as secrets
 secrets:
-  # mongoPassword:
-  #   file: ./.mongoDBPassword
-  # mongoUsername:
-  #   file: ./.mongoDBUsername
+  mongoPassword:
+    file: ./.mongoDBPassword
+  mongoUsername:
+    file: ./.mongoDBUsername
   mongoConfig:
     file: ./mongo.conf
   fastAPIConfig:
