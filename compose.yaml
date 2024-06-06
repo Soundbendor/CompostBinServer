@@ -3,12 +3,13 @@ services:
 
   # MongoDB container connected to the mongoNetwork so we can communicate with FastAPI
   mongodb:
-    image: mongodb/mongodb-community-server:latest
+    build: ./docker/mongodb
     container_name: mongodb
     networks:
       - mongoNetwork
     volumes:
       - /home/beerya/mongo:/data/db:Z
+      - /home/beerya/mongoBackups:/data/backups:Z
     secrets:
       - mongoConfig
     command: --config /run/secrets/mongoConfig

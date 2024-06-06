@@ -1,0 +1,2 @@
+# Backs up the current mongodb database using mongodump, inteded to be run by a cron job
+# mongodump --host="mongodb" --port=27017 -u fastapi -p Soundbendor --authenticationDatabase admin -d compost_bin_dev --out /tmp/test/backup-dt --gzip
