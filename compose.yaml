@@ -13,7 +13,7 @@ services:
       - mongoPassword
 
   mongodb:
-    image: mongodb/mongodb-community-server:latest
+    build: ./docker/mongo_db/
     container_name: mongodb
     networks:
       - mongoNetwork
