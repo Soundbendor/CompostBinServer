@@ -12,10 +12,7 @@ COPY ./cronScript /etc/cron.d/backupDatabase
 RUN chmod 644 /etc/cron.d/backupDatabase
 
 COPY ./backupDatabase.sh /code/backupDatabase.sh
-
-
 RUN chmod +x /code/backupDatabase.sh
 
-ENTRYPOINT ["cron"]
-CMD ["mongodb", "--config", "/run/secrets/mongoConfig"]
+CMD ["cron", "-f"]
 

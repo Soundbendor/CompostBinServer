@@ -2,14 +2,23 @@
 services: 
 
   # MongoDB container connected to the mongoNetwork so we can communicate with FastAPI
+  mongo_backup:
+    build: ./docker/mongo_backup/
+    networks:
+      - mongoNetwork
+    volumes:
+      - /srv/db/backups:/data/backups:Z
+    secrets:
+      - mongoUsername
+      - mongoPassword
+
   mongodb:
-    build: ./docker/mongodb
+    image: mongodb/mongodb-community-server:latest
     container_name: mongodb
     networks:
       - mongoNetwork
     volumes:
       - /srv/db:/data/db:Z
-      - /srv/db/backups:/data/backups:Z
     secrets:
       - mongoConfig
       - mongoUsername
