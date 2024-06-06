@@ -8,8 +8,8 @@ services:
     networks:
       - mongoNetwork
     volumes:
-      - /home/beerya/mongo:/data/db:Z
-      - /home/beerya/mongoBackups:/data/backups:Z
+      - /srv/db:/data/db:Z
+      - /srv/db/backups:/data/backups:Z
     secrets:
       - mongoConfig
       - mongoUsername
