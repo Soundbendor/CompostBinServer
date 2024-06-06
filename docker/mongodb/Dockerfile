@@ -16,5 +16,6 @@ RUN crontab -e; exit 0
 # Add the cron job to our newly created crontab
 RUN crontab -l | { cat; echo "0 0 * * * bash /code/backupDatabase.sh"; } | crontab -
 
-CMD cron && mongodb --config /run/secrets/mongoConfig
+RUN cron
+CMD ["mongodb", "--config", "/run/secrets/mongoConfig"]
 
