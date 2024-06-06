@@ -4,4 +4,4 @@
 mongoUser=$(cat /run/secrets/mongoUsername)
 mongoPassword=$(cat /run/secrets/mongoPassword)
 dateTime=$(date +"%Y-%m-%d_%H:%M:%S")
-mongodump --host="mongodb" --port=27017 -u $mongoUser -p $mongoPassword --authenticationDatabase admin -d compost_bin_dev --out /data/dataBackup_$dateTime --gzip
+mongodump --host="mongodb" --port=27017 -u $mongoUser -p $mongoPassword --authenticationDatabase admin -d compost_bin_dev --out /data/backups/Backup_$dateTime --gzip
