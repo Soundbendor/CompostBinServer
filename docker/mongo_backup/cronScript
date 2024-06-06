@@ -1,2 +1,2 @@
-* * * * * root bash /code/backupDatabase.sh
+0 0 * * * root bash /code/backupDatabase.sh
 # New Line
