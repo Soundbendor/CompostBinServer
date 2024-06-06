@@ -8,9 +8,8 @@ RUN apt-get -y install cron
 WORKDIR /code
 
 COPY ./backupDatabase.sh /code/backupDatabase.sh
-COPY ./cronScript /code/cronScript
-RUN chmod 0644 /code/cronScript
-RUN crontab /code/cronScript
+COPY ./cronScript /etc/cron.d/autoBackup
+RUN chmod 0644 /etc/cron.d/autoBackup
 
 RUN chmod +x /code/backupDatabase.sh
 # Crontab -e will throw an error but its irrelevant so we just force a 0 return
@@ -18,6 +17,6 @@ RUN chmod +x /code/backupDatabase.sh
 
 # # Add the cron job to our newly created crontab
 # RUN crontab -l | { cat; echo "* * * * * bash /code/backupDatabase.sh"; } | crontab -
-
-CMD cron && mongodb --config /run/secrets/mongoConfig
+RUN service cron restart
+CMD mongodb --config /run/secrets/mongoConfig
 
