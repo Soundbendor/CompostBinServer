@@ -7,7 +7,7 @@ services:
     networks:
       - mongoNetwork
     volumes:
-      - /srv/db/backups:/data/backups:Z
+      - /srv/backups:/data/backups:Z
     secrets:
       - mongoUsername
       - mongoPassword
