@@ -8,8 +8,8 @@ RUN apt-get -y install cron
 WORKDIR /code
 
 COPY ./backupDatabase.sh /code/backupDatabase.sh
-COPY ./cronScript /codecronScript
-RUN chmod 0644 /etc/cron.d/cronScript
+COPY ./cronScript /code/cronScript
+RUN chmod 0644 /code/cronScript
 RUN crontab /code/cronScript
 
 RUN chmod +x /code/backupDatabase.sh
