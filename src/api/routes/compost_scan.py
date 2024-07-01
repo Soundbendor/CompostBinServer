@@ -17,4 +17,4 @@ db = MongoDriver()
 def compost_scan(
     scan: CompostScan, authenticated: bool = Depends(security.validate_request)
 ):
-    return {"status": db.insert_scan(scan)}
+    return {"status": True, "databaseInsert": db.insert_scan(scan)}
