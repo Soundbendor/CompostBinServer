@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 
+from src.core import security
 from src.core.database.db_driver import MongoDriver
 from src.models.compost_scan import CompostScan
-from src.core import security
 
 router = APIRouter()
 db = MongoDriver()
@@ -17,5 +17,4 @@ db = MongoDriver()
 def compost_scan(
     scan: CompostScan, authenticated: bool = Depends(security.validate_request)
 ):
-
-    return {"status": True, "databaseInsert":  db.insert_scan(scan)}
+    return {"status": db.insert_scan(scan)}
