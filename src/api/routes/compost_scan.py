@@ -13,8 +13,11 @@ db = MongoDriver()
     description="Update database with sensor scan from compost bin",
 )
 
-# TODO - Do we want to return anything besides 200 or 404?
+# TODO -
 def compost_scan(
     scan: CompostScan, authenticated: bool = Depends(security.validate_request)
 ):
-    return {"status": True, "databaseInsert": db.insert_scan(scan)}
+    if db.insert_scan(scan):
+        return {"status": True, "databaseInsert": True}
+    raise HTTPException(status_code=500, detail="Failed to add database record")
+    # return {"status": True, "databaseInsert": db.insert_scan(scan)}
