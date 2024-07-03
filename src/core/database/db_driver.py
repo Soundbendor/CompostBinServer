@@ -38,19 +38,16 @@ class MongoDriver:
         self, deviceID: str, image_name: str, annotation: List[dict]
     ) -> bool:
         try:
-            return (
-                self.scan_db["compost_entries"]
-                .update_one(
-                    {"deviceID": deviceID, "colorImage": image_name},
-                    {
-                        "$set": {
-                            "app_annotation": annotation,
-                            "lastModified": datetime.now(),
-                        }
-                    },
-                )
-                .acknowledged
+            result = self.scan_db["compost_entries"].update_one(
+                {"deviceID": deviceID, "colorImage": image_name},
+                {
+                    "$set": {
+                        "app_annotation": annotation,
+                        "lastModified": datetime.now(),
+                    }
+                },
             )
+            return result.matched_count > 0
         except OperationFailure:
             return False
 
