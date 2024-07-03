@@ -15,14 +15,14 @@ class MongoDriver:
     def __init__(self) -> None:
 
         # Load username and password from file
-        with open("/run/secrets/mongoUsername", 'r') as file:
+        with open("/run/secrets/mongoUsername", "r") as file:
             username = file.read().strip()
 
-        with open("/run/secrets/mongoPassword", 'r') as file:
+        with open("/run/secrets/mongoPassword", "r") as file:
             password = file.read().strip()
 
         self.client = MongoClient(f"mongodb://{username}:{password}@mongodb/", 27017)
-        #self.client = MongoClient(f"mongodb://mongodb", 27017)
+        # self.client = MongoClient(f"mongodb://mongodb", 27017)
         self.scan_db = self.client["compost_bin_dev"]
         self.log_db = self.client["compost_bin_logs"]
 
@@ -38,20 +38,30 @@ class MongoDriver:
         self, deviceID: str, image_name: str, annotation: List[dict]
     ) -> bool:
         try:
-            return self.scan_db["compost_entries"].update_one(
-                {"deviceID": deviceID, "colorImage": image_name},
-                {"$set": {"app_annotation": annotation, "lastModified": datetime.now()}},
-            ).acknowledged
+            return (
+                self.scan_db["compost_entries"]
+                .update_one(
+                    {"deviceID": deviceID, "colorImage": image_name},
+                    {
+                        "$set": {
+                            "app_annotation": annotation,
+                            "lastModified": datetime.now(),
+                        }
+                    },
+                )
+                .acknowledged
+            )
         except OperationFailure:
             return False
 
-    
     def insert_log(self, log: LogUpload) -> bool:
         dumpedLog = log.model_dump(mode="json")
         deviceID = str(dumpedLog["deviceID"])
         del dumpedLog["deviceID"]
         try:
-            dumpedLog.update({"createdAt": datetime.now(), "lastModified": datetime.now()})
+            dumpedLog.update(
+                {"createdAt": datetime.now(), "lastModified": datetime.now()}
+            )
             # Upload the log to a collection with the corresponding deviceID
             return self.log_db[deviceID].insert_one(dumpedLog).acknowledged
         except OperationFailure:
