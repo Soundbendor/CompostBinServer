@@ -1,6 +1,6 @@
-from typing import List, Annotated
+from typing import Annotated, List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from src.core import security
 from src.core.database.db_driver import MongoDriver
@@ -19,5 +19,6 @@ def update_annotation(
     annotation: List[dict],
     authenticated: bool = Depends(security.validate_request),
 ):
-    db.update_record(deviceID, img_name, annotation)
-    return {"status": True}
+    if db.update_record(deviceID, img_name, annotation):
+        return {"status": True}
+    raise HTTPException(status_code=500, detail="Failed to add annotation to database")
