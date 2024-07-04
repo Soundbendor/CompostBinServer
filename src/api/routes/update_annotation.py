@@ -2,6 +2,7 @@ from typing import Annotated, List
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from models.annotation import Annotation
 from src.core import security
 from src.core.database.db_driver import MongoDriver
 
@@ -16,7 +17,7 @@ db = MongoDriver()
 def update_annotation(
     deviceID: Annotated[str, "rPi Serial Number"],
     img_name: str,
-    annotation: List[dict],
+    annotation: List[Annotation],
     authenticated: bool = Depends(security.validate_request),
 ):
     if db.update_record(deviceID, img_name, annotation):
