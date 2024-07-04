@@ -1,4 +1,4 @@
-from typing import Annotated, List
+from typing import List
 
 from pydantic import BaseModel
 

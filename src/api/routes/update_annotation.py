@@ -2,9 +2,9 @@ from typing import Annotated, List
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from models.annotation import Annotation
 from src.core import security
 from src.core.database.db_driver import MongoDriver
+from src.models.annotation import Annotation
 
 router = APIRouter()
 db = MongoDriver()
