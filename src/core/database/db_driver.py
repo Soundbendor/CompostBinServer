@@ -5,6 +5,7 @@ from pymongo import MongoClient
 from pymongo.cursor import Cursor
 from pymongo.errors import OperationFailure
 
+from models.annotation import Annotation
 from src.models.compost_scan import CompostScan
 from src.models.log_upload import LogUpload
 
@@ -35,14 +36,16 @@ class MongoDriver:
             return False
 
     def update_record(
-        self, deviceID: str, image_name: str, annotation: List[dict]
+        self, deviceID: str, image_name: str, annotation: List[Annotation]
     ) -> bool:
         try:
             result = self.scan_db["compost_entries"].update_one(
                 {"deviceID": deviceID, "colorImage": image_name},
                 {
                     "$set": {
-                        "app_annotation": annotation,
+                        "app_annotation": [
+                            x.model_dump(mode="json") for x in annotation
+                        ],
                         "lastModified": datetime.now(),
                     }
                 },
