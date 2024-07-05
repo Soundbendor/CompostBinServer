@@ -5,7 +5,8 @@ from pymongo import MongoClient
 from pymongo.cursor import Cursor
 from pymongo.errors import OperationFailure
 
-from src.models.compost_scan import Annotation, CompostScan
+from src.models.annotation import Annotation
+from src.models.compost_scan import CompostScan
 from src.models.log_upload import LogUpload
 
 STORAGE_DIR = "/data/"
