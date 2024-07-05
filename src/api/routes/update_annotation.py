@@ -17,7 +17,7 @@ db = MongoDriver()
 def update_annotation(
     deviceID: Annotated[str, "rPi Serial Number"],
     img_name: str,
-    annotation: List[Annotation],
+    annotation: list[Annotation],
     authenticated: bool = Depends(security.validate_request),
 ):
     if db.update_record(deviceID, img_name, annotation):
