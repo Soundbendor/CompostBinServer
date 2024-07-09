@@ -1,6 +1,6 @@
 import io
 import zipfile
-from typing import List, Annotated
+from typing import Annotated, List
 
 from fastapi import APIRouter, Depends, Response
 
@@ -26,7 +26,7 @@ def get_images(
     return _zipimgs(device_dir, image_names)
 
 
-def _zipimgs(device_dir, paths: List[str]):
+def _zipimgs(device_dir: str, paths: List[str]):
     archive_name = "archive.zip"
     s = io.BytesIO()
     zf = zipfile.ZipFile(s, "w")

@@ -5,6 +5,7 @@ from pymongo import DESCENDING, MongoClient
 from pymongo.cursor import Cursor
 from pymongo.errors import OperationFailure
 
+from src.models.annotation import Annotation
 from src.models.compost_scan import CompostScan
 from src.models.log_upload import LogUpload
 
@@ -35,7 +36,7 @@ class MongoDriver:
             return False
 
     def update_record(
-        self, deviceID: str, image_name: str, annotation: List[dict]
+        self, deviceID: str, image_name: str, annotation: List[Annotation]
     ) -> bool:
         try:
             return (
