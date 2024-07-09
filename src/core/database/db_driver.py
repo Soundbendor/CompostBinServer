@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List
+from typing import List, Union
 
 from pymongo import DESCENDING, MongoClient
 from pymongo.cursor import Cursor
@@ -67,7 +67,7 @@ class MongoDriver:
         except OperationFailure:
             return False
 
-    def get_last_detection(self, device_id: str) -> bool:
+    def get_last_detection(self, device_id: str) -> Union[dict, bool]:
         try:
             return self.scan_db["compost_entries"].find_one(
                 {"deviceID": device_id}, sort=[("createdAt", DESCENDING)]

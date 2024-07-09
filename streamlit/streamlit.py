@@ -16,7 +16,6 @@ refresh_count = st_autorefresh(interval=5000, limit=1000000, key="fizzbuzzcounte
 
 st.write("## 🍕 OSU Food Detection Viewer Dev Test")
 
-# TODO: Write db connector
 db_conn = MongoDriver()
 latest_detect = db_conn.get_last_detection(DEVICE_ID)
 
