@@ -1,4 +1,11 @@
+FROM condaforge/miniforge3:latest
+
 WORKDIR /code
+
+COPY ./environment_streamlit.yml /code/environment_streamlit.yml
+RUN conda env create -f environment_streamlit.yml
+ENV PATH /opt/conda/envs/compost-bin-streamlit/bin:$PATH
+RUN /bin/bash -c "source activate compost-bin-streamlit"
 
 COPY streamlit.py .
 
