@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import List
+from typing import List, Union
 
-from pymongo import MongoClient
+from pymongo import DESCENDING, MongoClient
 from pymongo.cursor import Cursor
 from pymongo.errors import OperationFailure
 
@@ -39,18 +39,19 @@ class MongoDriver:
         self, deviceID: str, image_name: str, annotation: List[Annotation]
     ) -> bool:
         try:
-            result = self.scan_db["compost_entries"].update_one(
-                {"deviceID": deviceID, "colorImage": image_name},
-                {
-                    "$set": {
-                        "app_annotation": [
-                            x.model_dump(mode="json") for x in annotation
-                        ],
-                        "lastModified": datetime.now(),
-                    }
-                },
+            return (
+                self.scan_db["compost_entries"]
+                .update_one(
+                    {"deviceID": deviceID, "colorImage": image_name},
+                    {
+                        "$set": {
+                            "app_annotation": annotation,
+                            "lastModified": datetime.now(),
+                        }
+                    },
+                )
+                .acknowledged
             )
-            return result.matched_count > 0
         except OperationFailure:
             return False
 
@@ -64,5 +65,13 @@ class MongoDriver:
             )
             # Upload the log to a collection with the corresponding deviceID
             return self.log_db[deviceID].insert_one(dumpedLog).acknowledged
+        except OperationFailure:
+            return False
+
+    def get_last_detection(self, device_id: str) -> Union[dict, bool]:
+        try:
+            return self.scan_db["compost_entries"].find_one(
+                {"deviceID": device_id}, sort=[("createdAt", DESCENDING)]
+            )
         except OperationFailure:
             return False

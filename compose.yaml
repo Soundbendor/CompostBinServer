@@ -38,7 +38,12 @@ services:
       - mongoPassword
     volumes:
       - /srv/data:/data
-
+  streamlit:
+    build: streamlit/
+    ports:
+      - "30081:8501"
+    networks:
+      - mongoNetwork
 # Create a bridged network for FastAPI and MongoDB to communicate over
 networks:
   mongoNetwork:
