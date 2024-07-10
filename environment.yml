@@ -1,4 +1,4 @@
-name: base
+name: compost-bin-server
 channels:
   - conda-forge
 dependencies:
