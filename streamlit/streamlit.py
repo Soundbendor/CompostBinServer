@@ -1,13 +1,19 @@
+import io
+import os
+import zipfile
+
+import requests
+from dotenv import load_dotenv
 from streamlit_autorefresh import st_autorefresh
 
 import streamlit as st
-from src.core.database.db_driver import MongoDriver
 
 PREVIEW_RESULTS_LIMIT = 15
 # WARN: Hard-coded device ID
 # Future update should include drop-down menu for device serial number
 # Will require mapping to device IDs
 DEVICE_ID = "c00ef8a4d3dda476"
+BASE_URL = "sb-binsight.dri.oregonstate.edu:30080/api/"
 
 st.set_page_config(layout="wide")
 # Run the autorefresh about every 5000 milliseconds (5 seconds) and stop
@@ -16,8 +22,33 @@ refresh_count = st_autorefresh(interval=5000, limit=1000000, key="fizzbuzzcounte
 
 st.write("## 🍕 OSU Food Detection Viewer Dev Test")
 
-db_conn = MongoDriver()
-latest_detect = db_conn.get_last_detection(DEVICE_ID)
+# TODO: Read API key from secrets file
+load_dotenv(".env")
+API_KEY = os.getenv("API_KEY")
+
+
+def get_latest_detection() -> dict:
+    img_info = requests.get(
+        f"{BASE_URL}/get_image_info",
+        params={"deviceID": DEVICE_ID, "page": 1, "size": 1},
+    )
+
+    # INFO: Expecting a field like img_info[0]['colorImage']
+    img_name = img_info.content[0]["colorImage"]
+    img_zip = requests.post(
+        f"{BASE_URL}/get_images",
+        params={
+            "deviceID": DEVICE_ID,
+            "image_names": [img_name],
+        },
+    )
+    # INFO: img_zip is raw binary data
+    z = zipfile.ZipFile(io.BytesIO(img_zip.content))
+    # TODO: This temp directory should get deleted at some interval
+    # Probably just every time this endpoint gets hit
+    z.extractall(f"/tmp/archive/{img_name}")
+    # INFO: We're hoping here that content[0] is a dict of all the different properties
+    return img_info.content[0]
 
 
 def get_img_path(detect: dict) -> str:
@@ -25,6 +56,8 @@ def get_img_path(detect: dict) -> str:
         return latest_detect["colorImage"]
     return latest_detect["segmentImage"]
 
+
+latest_detect = get_latest_detection()
 
 if latest_detect:
     # TODO: Parse latest_detect

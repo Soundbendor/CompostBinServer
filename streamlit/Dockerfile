@@ -13,8 +13,6 @@ COPY requirements.txt /code/requirements.txt
 RUN pip3 install --no-cache-dir -r requirements.txt
 
 COPY streamlit.py /code
-# monkeypatch to get the db driver available in streamlit
-COPY ../src/ /code
 
 EXPOSE 8501
 
