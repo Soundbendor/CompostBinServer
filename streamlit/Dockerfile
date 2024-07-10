@@ -1,9 +1,8 @@
 FROM python:3.12-slim
 
 WORKDIR /code
-ARG DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
     build-essential \
     curl \
     software-properties-common \
