@@ -15,7 +15,7 @@ RUN conda env create -f environment_streamlit.yml
 ENV PATH /opt/conda/envs/compost-bin-streamlit/bin:$PATH
 RUN /bin/bash -c "source activate compost-bin-streamlit"
 
-COPY streamlit.py .
+COPY streamlit.py /code
 
 EXPOSE 8501
 
