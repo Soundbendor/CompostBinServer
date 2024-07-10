@@ -14,4 +14,3 @@ RUN conda install -n compost-bin-server -c fastai opencv-python-headless
 COPY . /code
 
 CMD ["uvicorn", "src.main:app", "--proxy-headers", "--host", "0.0.0.0", "--port", "80"]
-
