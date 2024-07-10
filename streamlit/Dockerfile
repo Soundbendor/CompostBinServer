@@ -1,4 +1,4 @@
-FROM condaforge/miniforge3:latest
+FROM python3:3.12:slim
 
 WORKDIR /code
 ARG DEBIAN_FRONTEND=noninteractive
@@ -10,10 +10,8 @@ RUN apt-get update && apt-get install -y \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-COPY environment_streamlit.yml /code/environment_streamlit.yml
-RUN conda env create -f environment_streamlit.yml
-ENV PATH /opt/conda/envs/compost-bin-streamlit/bin:$PATH
-RUN /bin/bash -c "source activate compost-bin-streamlit"
+COPY requirements.txt /code/requirements.txt
+RUN pip3 install --no-cache-dir -r requirements.txt
 
 COPY streamlit.py /code
 
