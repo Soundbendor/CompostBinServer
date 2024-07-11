@@ -52,6 +52,7 @@ def get_image_info(device_id: str, client: httpx.Client) -> Union[None, dict]:
 
 def get_image(device_id: str, img_name: str) -> Union[None, str]:
     endpoint = f"{BASE_URL}/get_images"
+    header = {"token": API_KEY}
     params = {"deviceID": device_id, "image_names": [img_name]}
     try:
         img_res = client.post(endpoint, params=params, headers=header)
