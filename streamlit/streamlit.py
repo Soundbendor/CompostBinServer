@@ -13,7 +13,7 @@ PREVIEW_RESULTS_LIMIT = 15
 # Future update should include drop-down menu for device serial number
 # Will require mapping to device IDs
 DEVICE_ID = "c00ef8a4d3dda476"
-BASE_URL = "sb-binsight.dri.oregonstate.edu:30080/api/"
+BASE_URL = "sb-binsight.dri.oregonstate.edu:30080/api"
 
 st.set_page_config(layout="wide")
 # Run the autorefresh about every 5000 milliseconds (5 seconds) and stop
