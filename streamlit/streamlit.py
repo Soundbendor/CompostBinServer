@@ -2,6 +2,7 @@ import io
 import logging
 import os
 import zipfile
+from typing import Union
 
 import httpx
 from dotenv import load_dotenv
@@ -28,44 +29,51 @@ load_dotenv(".env")
 API_KEY = os.getenv("API_KEY")
 logging.info(f"BAD DEBUG: {API_KEY}")
 
+client = httpx.Client()
 
-def get_latest_detection() -> dict:
-    # TODO: Protect this in some kind of try-except
-    # WARN: Bad request here
 
-    header = {"token": API_KEY}
+def get_image_info(device_id: str, client: httpx.Client) -> Union[None, dict]:
     endpoint = f"{BASE_URL}/get_image_info"
+    header = {"token": API_KEY}
     params = {
-        "deviceID": DEVICE_ID,
+        "deviceID": device_id,
         "after_date": "2023-01-01",
         "after_time": "00:00:00",
         "page": 1,
         "size": 1,
     }
-    # TODO: Can this be initialized somewhere else?
-    client = httpx.Client()
     try:
-        img_info = client.get(endpoint, params=params, headers=header)
-        # INFO: Expecting a field like img_info[0]['colorImage']
-        img_name = img_info.content[0]["colorImage"]
-        img_zip = requests.post(
-            f"{BASE_URL}/get_images",
-            params={
-                "deviceID": DEVICE_ID,
-                "image_names": [img_name],
-            },
-        )
-        # INFO: img_zip is raw binary data
-        z = zipfile.ZipFile(io.BytesIO(img_zip.content))
-        # TODO: This temp directory should get deleted at some interval
-        # Probably just every time this endpoint gets hit
-        z.extractall(f"/tmp/archive/{img_name}")
-        # INFO: We're hoping here that content[0] is a dict of all the different properties
-        return img_info.content[0]
+        response = client.get(endpoint, params=params, headers=header)
+        return response.json()
     except Exception as e:
-        logging.error(f"Exception while retrieving image info: {e}")
-        # TODO: what from here?
+        logging.error(f"Exception on endpoint {endpoint}: {e}")
         return None
+
+
+def get_image(device_id: str, img_name: str) -> Union[None, str]:
+    endpoint = f"{BASE_URL}/get_images"
+    params = {"deviceID": device_id, "image_names": [img_name]}
+    try:
+        img_res = client.post(endpoint, params=params, headers=header)
+        img_bin = io.BytesIO(img_res.content)
+        img_path = "/tmp/archive/{img_name}"
+        extract_zip(img_bin, img_path)
+        return img_name
+    except Exception as e:
+        logging.error(f"Exception on endpoint {endpoint}: {e}")
+        return None
+
+
+def extract_zip(img_b: io.BytesIO, img_path: str) -> None:
+    z = zipfile.ZipFile(img_b)
+    z.extractall(img_path)
+
+
+def get_latest_detection() -> dict:
+    client = httpx.Client()
+    img_info = get_image_info(DEVICE_ID, client)
+    file_name = get_img_path(img_info)
+    get_image(DEVICE_ID, file_name)
 
 
 def get_img_path(detect: dict) -> str:
