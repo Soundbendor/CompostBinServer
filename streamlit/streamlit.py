@@ -1,4 +1,5 @@
 import io
+import logging
 import os
 import zipfile
 
@@ -30,21 +31,24 @@ API_KEY = os.getenv("API_KEY")
 def get_latest_detection() -> dict:
     # TODO: Protect this in some kind of try-except
     # WARN: Bad request here
-    # TODO: Use httpx library
-    # TODO: Specify API key in header
-    # TODO: figure out why this request isn't working
 
     header = {"token": API_KEY}
     endpoint = f"{BASE_URL}/get_image_info"
-    params = {"deviceID": DEVICE_ID, "page": 1, "size": 1}
+    params = {
+        "deviceID": DEVICE_ID,
+        "after_date": "2023",
+        "after_time": "00:00:00",
+        "page": 1,
+        "size": 1,
+    }
     # TODO: Can this be initialized somewhere else?
     client = httpx.Client()
-    img_info = client.get(endpoint, params=params, headers=header)
-    # img_info = requests.get(
-    #     f"{BASE_URL}/get_image_info",
-    #     params={"deviceID": DEVICE_ID, "page": 1, "size": 1},
-    # )
-    #
+    try:
+        img_info = client.get(endpoint, params=params, headers=header)
+    except Exception as e:
+        logging.error(f"Exception while retrieving image info: {e}")
+        # TODO: what from here?
+
     # INFO: Expecting a field like img_info[0]['colorImage']
     img_name = img_info.content[0]["colorImage"]
     img_zip = requests.post(
