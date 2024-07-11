@@ -56,6 +56,7 @@ def get_image(device_id: str, img_name: str) -> Union[None, str]:
     params = {"deviceID": device_id, "image_names": [img_name]}
     try:
         img_res = client.post(endpoint, params=params, headers=header)
+        logging.error(img_res.encoding)
         img_bin = io.BytesIO(img_res.content)
         img_path = f"/tmp/archive/{img_name}"
         extract_zip(img_bin, img_path)
@@ -72,6 +73,7 @@ def extract_zip(img_b: io.BytesIO, img_path: str) -> None:
 
 def get_latest_detection() -> dict:
     client = httpx.Client()
+    # TODO: Handle case where API is down
     img_info = get_image_info(DEVICE_ID, client)["items"][0]
     logging.error(img_info)
     file_name = get_img_path(img_info)
