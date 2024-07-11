@@ -82,7 +82,7 @@ def get_latest_detection() -> dict:
 def get_img_path(detect: dict) -> str:
     try:
         return detect["segmentImage"]
-    except AttributeError:
+    except KeyError:
         return detect["colorImage"]
 
 
