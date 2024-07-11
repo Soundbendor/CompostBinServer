@@ -81,9 +81,9 @@ def get_latest_detection() -> dict:
 
 def get_img_path(detect: dict) -> str:
     try:
-        return latest_detect["segmentImage"]
+        return detect["segmentImage"]
     except AttributeError:
-        return latest_detect["colorImage"]
+        return detect["colorImage"]
 
 
 latest_detect = get_latest_detection()
