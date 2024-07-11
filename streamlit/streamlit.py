@@ -42,6 +42,7 @@ def get_image_info(device_id: str, client: httpx.Client) -> Union[None, dict]:
         "page": 1,
         "size": 1,
     }
+    print(header)
     try:
         response = client.get(endpoint, params=params, headers=header)
         return response.json()
