@@ -45,7 +45,9 @@ class MongoDriver:
                     {"deviceID": deviceID, "colorImage": image_name},
                     {
                         "$set": {
-                            "app_annotation": annotation,
+                            "app_annotation": [
+                                x.model_dump(mode="json") for x in annotation
+                            ],
                             "lastModified": datetime.now(),
                         }
                     },

@@ -28,6 +28,11 @@ API_KEY = os.getenv("API_KEY")
 
 
 def get_latest_detection() -> dict:
+    # TODO: Protect this in some kind of try-except
+    # WARN: Bad request here
+    # TODO: Use httpx library
+    # TODO: Specify API key in header
+    # TODO: figure out why this request isn't working
     img_info = requests.get(
         f"{BASE_URL}/get_image_info",
         params={"deviceID": DEVICE_ID, "page": 1, "size": 1},
