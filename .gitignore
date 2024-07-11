@@ -2,3 +2,4 @@
 data/*
 .mongoDBPassword
 .mongoDBUsername
+streamlit/.env
