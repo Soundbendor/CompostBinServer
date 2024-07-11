@@ -5,7 +5,7 @@ import zipfile
 from typing import Union
 
 import httpx
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 from streamlit_autorefresh import st_autorefresh
 
 import streamlit as st
@@ -25,7 +25,7 @@ refresh_count = st_autorefresh(interval=5000, limit=1000000, key="fizzbuzzcounte
 st.write("## 🍕 OSU Food Detection Viewer Dev Test")
 
 # TODO: Read API key from secrets file
-load_dotenv(".env")
+load_dotenv(find_dotenv())
 API_KEY = os.getenv("API_KEY")
 logging.info(f"BAD DEBUG: {API_KEY}")
 
