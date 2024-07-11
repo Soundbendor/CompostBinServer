@@ -44,6 +44,8 @@ services:
       - "30081:8501"
     networks:
       - mongoNetwork
+    secrets:
+      - streamlitAPIKey
 # Create a bridged network for FastAPI and MongoDB to communicate over
 networks:
   mongoNetwork:
@@ -65,3 +67,5 @@ secrets:
     file: ./mongo.conf
   fastAPIConfig:
     file: ./.env
+  streamlitAPIKey:
+    file: ./streamlit/.env
