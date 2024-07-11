@@ -1,11 +1,12 @@
 import io
+import json
 import logging
 import os
 import zipfile
 from typing import Union
 
 import httpx
-from dotenv import find_dotenv, load_dotenv
+from dotenv import load_dotenv
 from streamlit_autorefresh import st_autorefresh
 
 import streamlit as st
@@ -56,7 +57,10 @@ def get_image(device_id: str, img_name: str) -> Union[None, str]:
     params = {"deviceID": device_id}
     try:
         img_res = client.post(
-            endpoint, params=params, headers=header, data={"image_names": [img_name]}
+            endpoint,
+            params=params,
+            headers=header,
+            data={"image_names": json.dumps([img_name])},
         )
         # TODO: Handle 422 unprocessable or other errors
         logging.error(img_res.encoding)
