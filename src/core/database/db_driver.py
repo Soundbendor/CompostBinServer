@@ -30,7 +30,13 @@ class MongoDriver:
     def insert_scan(self, scan: CompostScan) -> bool:
         s = scan.model_dump(mode="json")
         try:
-            s.update({"createdAt": datetime.now(), "lastModified": datetime.now()})
+            s.update(
+                {
+                    "createdAt": datetime.now(),
+                    "lastModified": datetime.now(),
+                    "annotated": False,
+                }
+            )
             return self.scan_db["compost_entries"].insert_one(s).acknowledged
         except OperationFailure:
             return False

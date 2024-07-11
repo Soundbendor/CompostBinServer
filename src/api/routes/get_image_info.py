@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Annotated
+import logging
 
 from fastapi import APIRouter, Depends
 from fastapi_pagination import Page, paginate
@@ -10,7 +11,7 @@ from src.core.database.db_driver import MongoDriver
 
 router = APIRouter()
 db = MongoDriver()
-
+logger = logging.getLogger('uvicorn.error')
 
 @router.get(
     "/get_image_info",
@@ -42,5 +43,6 @@ def get_image_info(
             "tvoc": 1,
             "transcription": 1,
             "deviceID": 1,
+            "annotated": 1
         },
     )
