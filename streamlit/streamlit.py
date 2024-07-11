@@ -79,9 +79,10 @@ def get_latest_detection() -> dict:
 
 
 def get_img_path(detect: dict) -> str:
-    if detect["segmentImage"] == "null.png":
+    try:
+        return latest_detect["segmentImage"]
+    except AttributeError:
         return latest_detect["colorImage"]
-    return latest_detect["segmentImage"]
 
 
 latest_detect = get_latest_detection()
