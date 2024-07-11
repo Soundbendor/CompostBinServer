@@ -62,12 +62,11 @@ def get_image(device_id: str, img_name: str) -> Union[None, str]:
             headers=header,
             json=[img_name],
         )
-        # TODO: Handle 422 unprocessable or other errors
         logging.error(img_res.encoding)
         img_bin = io.BytesIO(img_res.content)
         img_path = f"/tmp/archive/{img_name}"
         extract_zip(img_bin, img_path)
-        return img_name
+        return img_path
     except Exception as e:
         logging.error(f"Exception on endpoint {endpoint}: {e}")
         return None
