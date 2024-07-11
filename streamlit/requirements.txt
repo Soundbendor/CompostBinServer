@@ -2,7 +2,6 @@ altair==5.3.0
 attrs==23.2.0
 blinker==1.8.2
 cachetools==5.3.3
-certifi @ file:///home/conda/feedstock_root/build_artifacts/certifi_1720457958366/work/certifi
 charset-normalizer==3.3.2
 click==8.1.7
 gitdb==4.0.11
