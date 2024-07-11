@@ -74,7 +74,7 @@ def get_image(device_id: str, img_name: str) -> Union[None, str]:
 
 def extract_zip(img_b: io.BytesIO, img_path: str) -> None:
     z = zipfile.ZipFile(img_b)
-    z.extractall(img_path)
+    z.extractall("/tmp/archive")
 
 
 def get_latest_detection() -> dict:
