@@ -60,7 +60,7 @@ def get_image(device_id: str, img_name: str) -> Union[None, str]:
             endpoint,
             params=params,
             headers=header,
-            json=json.dumps([img_name]),
+            json=[img_name],
         )
         # TODO: Handle 422 unprocessable or other errors
         logging.error(img_res.encoding)
