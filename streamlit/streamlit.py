@@ -72,7 +72,7 @@ def extract_zip(img_b: io.BytesIO, img_path: str) -> None:
 
 def get_latest_detection() -> dict:
     client = httpx.Client()
-    img_info = get_image_info(DEVICE_ID, client)
+    img_info = get_image_info(DEVICE_ID, client)["items"]
     logging.error(img_info)
     file_name = get_img_path(img_info)
     get_image(DEVICE_ID, file_name)
