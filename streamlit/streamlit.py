@@ -56,7 +56,7 @@ def get_image(device_id: str, img_name: str) -> Union[None, str]:
     try:
         img_res = client.post(endpoint, params=params, headers=header)
         img_bin = io.BytesIO(img_res.content)
-        img_path = "/tmp/archive/{img_name}"
+        img_path = f"/tmp/archive/{img_name}"
         extract_zip(img_bin, img_path)
         return img_name
     except Exception as e:
@@ -74,8 +74,8 @@ def get_latest_detection() -> dict:
     img_info = get_image_info(DEVICE_ID, client)["items"][0]
     logging.error(img_info)
     file_name = get_img_path(img_info)
-    get_image(DEVICE_ID, file_name)
-    img_info["file_name"] = file_name
+    img_path = get_image(DEVICE_ID, file_name)
+    img_info["file_name"] = img_path
     return img_info
 
 
