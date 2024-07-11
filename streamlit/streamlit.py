@@ -2,7 +2,7 @@ import io
 import os
 import zipfile
 
-import requests
+import httpx
 from dotenv import load_dotenv
 from streamlit_autorefresh import st_autorefresh
 
@@ -33,11 +33,18 @@ def get_latest_detection() -> dict:
     # TODO: Use httpx library
     # TODO: Specify API key in header
     # TODO: figure out why this request isn't working
-    img_info = requests.get(
-        f"{BASE_URL}/get_image_info",
-        params={"deviceID": DEVICE_ID, "page": 1, "size": 1},
-    )
 
+    header = {"token": API_KEY}
+    endpoint = f"{BASE_URL}/get_image_info"
+    params = {"deviceID": DEVICE_ID, "page": 1, "size": 1}
+    # TODO: Can this be initialized somewhere else?
+    client = httpx.Client()
+    img_info = client.get(endpoint, params=params, headers=header)
+    # img_info = requests.get(
+    #     f"{BASE_URL}/get_image_info",
+    #     params={"deviceID": DEVICE_ID, "page": 1, "size": 1},
+    # )
+    #
     # INFO: Expecting a field like img_info[0]['colorImage']
     img_name = img_info.content[0]["colorImage"]
     img_zip = requests.post(
