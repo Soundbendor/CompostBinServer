@@ -24,7 +24,6 @@ refresh_count = st_autorefresh(interval=5000, limit=1000000, key="fizzbuzzcounte
 
 st.write("## 🍕 OSU Food Detection Viewer Dev Test")
 
-# TODO: Read API key from secrets file
 load_dotenv("/run/secrets/streamlitAPIKey")
 API_KEY = os.getenv("API_KEY")
 logging.info(f"BAD DEBUG: {API_KEY}")
@@ -76,6 +75,8 @@ def get_latest_detection() -> dict:
     logging.error(img_info)
     file_name = get_img_path(img_info)
     get_image(DEVICE_ID, file_name)
+    img_info["file_name"] = file_name
+    return img_info
 
 
 def get_img_path(detect: dict) -> str:
@@ -93,7 +94,7 @@ if latest_detect:
     col1, col2 = st.columns([2.3, 1], gap="medium")
     with col1:
         # INFO: Type warning here is not valid, if statement above protects type from bools
-        st.image(get_img_path(latest_detect), use_column_width=True)
+        st.image(latest_detect["file_name"], use_column_width=True)
     with col2:
         st.write("### Detected Foods and Confidence:")
         st.write(
