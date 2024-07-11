@@ -26,6 +26,7 @@ st.write("## 🍕 OSU Food Detection Viewer Dev Test")
 # TODO: Read API key from secrets file
 load_dotenv(".env")
 API_KEY = os.getenv("API_KEY")
+logging.info(f"BAD DEBUG: {API_KEY}")
 
 
 def get_latest_detection() -> dict:
