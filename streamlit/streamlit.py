@@ -45,26 +45,26 @@ def get_latest_detection() -> dict:
     client = httpx.Client()
     try:
         img_info = client.get(endpoint, params=params, headers=header)
+        # INFO: Expecting a field like img_info[0]['colorImage']
+        img_name = img_info.content[0]["colorImage"]
+        img_zip = requests.post(
+            f"{BASE_URL}/get_images",
+            params={
+                "deviceID": DEVICE_ID,
+                "image_names": [img_name],
+            },
+        )
+        # INFO: img_zip is raw binary data
+        z = zipfile.ZipFile(io.BytesIO(img_zip.content))
+        # TODO: This temp directory should get deleted at some interval
+        # Probably just every time this endpoint gets hit
+        z.extractall(f"/tmp/archive/{img_name}")
+        # INFO: We're hoping here that content[0] is a dict of all the different properties
+        return img_info.content[0]
     except Exception as e:
         logging.error(f"Exception while retrieving image info: {e}")
         # TODO: what from here?
-
-    # INFO: Expecting a field like img_info[0]['colorImage']
-    img_name = img_info.content[0]["colorImage"]
-    img_zip = requests.post(
-        f"{BASE_URL}/get_images",
-        params={
-            "deviceID": DEVICE_ID,
-            "image_names": [img_name],
-        },
-    )
-    # INFO: img_zip is raw binary data
-    z = zipfile.ZipFile(io.BytesIO(img_zip.content))
-    # TODO: This temp directory should get deleted at some interval
-    # Probably just every time this endpoint gets hit
-    z.extractall(f"/tmp/archive/{img_name}")
-    # INFO: We're hoping here that content[0] is a dict of all the different properties
-    return img_info.content[0]
+        return None
 
 
 def get_img_path(detect: dict) -> str:
