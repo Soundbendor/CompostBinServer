@@ -36,7 +36,7 @@ def get_latest_detection() -> dict:
     endpoint = f"{BASE_URL}/get_image_info"
     params = {
         "deviceID": DEVICE_ID,
-        "after_date": "2023",
+        "after_date": "2023-01-01",
         "after_time": "00:00:00",
         "page": 1,
         "size": 1,
