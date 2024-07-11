@@ -55,7 +55,8 @@ def get_image(device_id: str, img_name: str) -> Union[None, str]:
     header = {"token": API_KEY}
     params = {"deviceID": device_id, "image_names": [img_name]}
     try:
-        img_res = client.post(endpoint, params=params, headers=header)
+        img_res = client.post(endpoint, data=params, headers=header)
+        # TODO: Handle 422 unprocessable or other errors
         logging.error(img_res.encoding)
         img_bin = io.BytesIO(img_res.content)
         img_path = f"/tmp/archive/{img_name}"
