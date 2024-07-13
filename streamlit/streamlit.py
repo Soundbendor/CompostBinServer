@@ -35,7 +35,7 @@ client = httpx.Client()
 
 
 def get_user_creds() -> dict:
-    with open("creds.yaml") as f:
+    with open("/run/secrets/creds.yaml") as f:
         return yaml.load(f, Loader=SafeLoader)
 
 
