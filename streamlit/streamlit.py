@@ -1,14 +1,15 @@
 import io
-import json
 import logging
 import os
 import zipfile
-from typing import Union
 
 import httpx
+import streamlit_authenticator as stauth
+import yaml
 from dotenv import load_dotenv
 from httpx import HTTPError
 from streamlit_autorefresh import st_autorefresh
+from yaml.loader import SafeLoader
 
 import streamlit as st
 
@@ -33,6 +34,11 @@ logging.info(f"BAD DEBUG: {API_KEY}")
 client = httpx.Client()
 
 
+def get_user_creds() -> dict:
+    with open("creds.yaml") as f:
+        return yaml.load(f, Loader=SafeLoader)
+
+
 def get_image_info(device_id: str, client: httpx.Client) -> dict:
     endpoint = f"{BASE_URL}/get_image_info"
     header = {"token": API_KEY}
@@ -43,7 +49,6 @@ def get_image_info(device_id: str, client: httpx.Client) -> dict:
         "page": 1,
         "size": 1,
     }
-    print(header)
     try:
         response = client.get(endpoint, params=params, headers=header)
         return response.json()
@@ -66,21 +71,20 @@ def get_image(device_id: str, img_name: str) -> str:
         logging.error(img_res.encoding)
         img_bin = io.BytesIO(img_res.content)
         img_path = f"/tmp/archive/{img_name}"
-        extract_zip(img_bin, img_path)
+        extract_zip(img_bin)
         return img_path
     except Exception as e:
         logging.error(f"Exception on endpoint {endpoint}: {e}")
         raise HTTPError("Failure to retrieve images from API")
 
 
-def extract_zip(img_b: io.BytesIO, img_path: str) -> None:
+def extract_zip(img_b: io.BytesIO) -> None:
     z = zipfile.ZipFile(img_b)
     z.extractall("/tmp/archive")
 
 
 def get_latest_detection() -> dict:
     client = httpx.Client()
-    # TODO: Handle case where API is down
     img_info = get_image_info(DEVICE_ID, client)["items"][0]
     file_name = get_img_path(img_info)
     img_path = get_image(DEVICE_ID, file_name)
@@ -94,6 +98,16 @@ def get_img_path(detect: dict) -> str:
     except KeyError:
         return detect["colorImage"]
 
+
+creds = get_user_creds()
+authenticator = stauth.Authenticate(
+    creds["credentials"],
+    creds["cookie"]["name"],
+    creds["cookie"]["key"],
+    creds["cookie"]["expiry_days"],
+)
+
+authenticator.login()
 
 latest_detect = get_latest_detection()
 

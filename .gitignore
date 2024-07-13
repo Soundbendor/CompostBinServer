@@ -3,3 +3,4 @@ data/*
 .mongoDBPassword
 .mongoDBUsername
 streamlit/.env
+streamlit/creds.yaml
