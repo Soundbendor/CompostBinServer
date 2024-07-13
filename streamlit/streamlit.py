@@ -68,7 +68,6 @@ def get_image(device_id: str, img_name: str) -> str:
             headers=header,
             json=[img_name],
         )
-        logging.error(img_res.encoding)
         img_bin = io.BytesIO(img_res.content)
         img_path = f"/tmp/archive/{img_name}"
         extract_zip(img_bin)
@@ -107,23 +106,25 @@ authenticator = stauth.Authenticate(
     creds["cookie"]["expiry_days"],
 )
 
-authenticator.login()
+name, auth_status, username = authenticator.login()
 
-latest_detect = get_latest_detection()
+if auth_status:
 
-if latest_detect:
-    # TODO: Parse latest_detect
-    st.write("#### Latest Prediction:")
-    col1, col2 = st.columns([2.3, 1], gap="medium")
-    with col1:
-        # INFO: Type warning here is not valid, if statement above protects type from bools
-        st.image(latest_detect["file_name"], use_column_width=True)
-    with col2:
-        st.write("### Detected Foods and Confidence:")
-        st.write(
-            f"Weight: {latest_detect['weight_delta']} \n Temperature: {latest_detect['temperature']} \n Humidity: {latest_detect['humidity']}"
-        )
-        # TODO: Write detections here as well
-        # Need to map class IDs back to class names
-        # May require loading YAML file from model
-        # In future, model API should expose endpoint with JSON map of class IDs
+    latest_detect = get_latest_detection()
+
+    if latest_detect:
+        # TODO: Parse latest_detect
+        st.write("#### Latest Prediction:")
+        col1, col2 = st.columns([2.3, 1], gap="medium")
+        with col1:
+            # INFO: Type warning here is not valid, if statement above protects type from bools
+            st.image(latest_detect["file_name"], use_column_width=True)
+        with col2:
+            st.write("### Detected Foods and Confidence:")
+            st.write(
+                f"Weight: {latest_detect['weight_delta']} \n Temperature: {latest_detect['temperature']} \n Humidity: {latest_detect['humidity']}"
+            )
+            # TODO: Write detections here as well
+            # Need to map class IDs back to class names
+            # May require loading YAML file from model
+            # In future, model API should expose endpoint with JSON map of class IDs
