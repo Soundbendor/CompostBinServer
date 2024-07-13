@@ -109,7 +109,6 @@ authenticator = stauth.Authenticate(
 name, auth_status, username = authenticator.login()
 
 if auth_status:
-
     latest_detect = get_latest_detection()
 
     if latest_detect:
@@ -128,3 +127,7 @@ if auth_status:
             # Need to map class IDs back to class names
             # May require loading YAML file from model
             # In future, model API should expose endpoint with JSON map of class IDs
+elif auth_status is False:
+    st.error("Username/Password is incorrect!")
+else:
+    st.warning("Please enter your username and password.")
