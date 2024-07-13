@@ -7,6 +7,7 @@ from typing import Union
 
 import httpx
 from dotenv import load_dotenv
+from httpx import HTTPError
 from streamlit_autorefresh import st_autorefresh
 
 import streamlit as st
@@ -32,7 +33,7 @@ logging.info(f"BAD DEBUG: {API_KEY}")
 client = httpx.Client()
 
 
-def get_image_info(device_id: str, client: httpx.Client) -> Union[None, dict]:
+def get_image_info(device_id: str, client: httpx.Client) -> dict:
     endpoint = f"{BASE_URL}/get_image_info"
     header = {"token": API_KEY}
     params = {
@@ -48,10 +49,10 @@ def get_image_info(device_id: str, client: httpx.Client) -> Union[None, dict]:
         return response.json()
     except Exception as e:
         logging.error(f"Exception on endpoint {endpoint}: {e}")
-        return None
+        raise HTTPError("Failed to retrieve image info from API")
 
 
-def get_image(device_id: str, img_name: str) -> Union[None, str]:
+def get_image(device_id: str, img_name: str) -> str:
     endpoint = f"{BASE_URL}/get_images"
     header = {"token": API_KEY}
     params = {"deviceID": device_id}
@@ -69,7 +70,7 @@ def get_image(device_id: str, img_name: str) -> Union[None, str]:
         return img_path
     except Exception as e:
         logging.error(f"Exception on endpoint {endpoint}: {e}")
-        return None
+        raise HTTPError("Failure to retrieve images from API")
 
 
 def extract_zip(img_b: io.BytesIO, img_path: str) -> None:
@@ -81,7 +82,6 @@ def get_latest_detection() -> dict:
     client = httpx.Client()
     # TODO: Handle case where API is down
     img_info = get_image_info(DEVICE_ID, client)["items"][0]
-    logging.error(img_info)
     file_name = get_img_path(img_info)
     img_path = get_image(DEVICE_ID, file_name)
     img_info["file_name"] = img_path
