@@ -35,6 +35,7 @@ def get_image_info(
             "segmentImage": 1,
             "segmentResults": 1,
             "weight_delta": 1,
+            "total_weight": 1,
             "temperature": 1,
             "pressure": 1,
             "humidity": 1,
