@@ -47,6 +47,8 @@ services:
     secrets:
       - streamlitAPIKey
       - streamlitCreds
+      - streamlitCertificate
+      - streamlitSSLKey
 # Create a bridged network for FastAPI and MongoDB to communicate over
 networks:
   mongoNetwork:
@@ -72,3 +74,7 @@ secrets:
     file: ./streamlit/.env
   streamlitCreds:
     file: ./streamlit/creds.yaml
+  streamlitCertificate:
+    file: ./streamlit/cert.pem
+  streamlitSSLKey:
+    file: ./streamlit/key.pem

@@ -4,3 +4,4 @@ data/*
 .mongoDBUsername
 streamlit/.env
 streamlit/creds.yaml
+streamlit/*.pem
