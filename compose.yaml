@@ -57,6 +57,8 @@ services:
     build: nginx/
     ports:
       - "30081:443"
+    depends_on:
+      - streamlit
 
 # Create a bridged network for FastAPI and MongoDB to communicate over
 networks:
