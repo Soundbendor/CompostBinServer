@@ -56,7 +56,7 @@ services:
   nginx:
     build: nginx/
     ports:
-      - "30081:443"
+      - "30081:30081"
     depends_on:
       - streamlit
 
