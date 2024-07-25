@@ -47,6 +47,8 @@ services:
       - "8501"
     networks:
       - mongoNetwork
+    depends_on:
+      - fastapi
     secrets:
       - streamlitAPIKey
       - streamlitCreds
@@ -88,6 +90,6 @@ secrets:
   streamlitCreds:
     file: ./streamlit/creds.yaml
   streamlitCertificate:
-    file: ./streamlit/cert.pem
+    file: ./streamlit/sb-binsight_dri_oregonstate_edu_cert.cer
   streamlitSSLKey:
-    file: ./streamlit/key.pem
+    file: /etc/ssl/private/server.key
