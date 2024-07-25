@@ -52,8 +52,6 @@ services:
     secrets:
       - streamlitAPIKey
       - streamlitCreds
-      - streamlitCertificate
-      - streamlitSSLKey
   
   nginx:
     build: nginx/
@@ -89,7 +87,4 @@ secrets:
     file: ./streamlit/.env
   streamlitCreds:
     file: ./streamlit/creds.yaml
-  streamlitCertificate:
-    file: ./nginx/certs/sb-binsight_dri_oregonstate_edu_cert.cer
-  streamlitSSLKey:
-    file: /etc/ssl/private/server.key
+
