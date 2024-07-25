@@ -31,7 +31,7 @@ load_dotenv("/run/secrets/streamlitAPIKey")
 API_KEY = os.getenv("API_KEY")
 logging.info(f"BAD DEBUG: {API_KEY}")
 
-client = httpx.Client()
+client = httpx.Client(verify=False)
 
 
 def get_user_creds() -> dict:
