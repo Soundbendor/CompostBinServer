@@ -90,6 +90,6 @@ secrets:
   streamlitCreds:
     file: ./streamlit/creds.yaml
   streamlitCertificate:
-    file: ./streamlit/sb-binsight_dri_oregonstate_edu_cert.cer
+    file: ./nginx/certs/sb-binsight_dri_oregonstate_edu_cert.cer
   streamlitSSLKey:
     file: /etc/ssl/private/server.key
