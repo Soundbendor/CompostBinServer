@@ -120,9 +120,9 @@ if auth_status:
             st.image(latest_detect["file_name"], use_column_width=True)
         with col2:
             st.write("### Detected Foods and Confidence:")
-            st.write(
-                f"Weight: {latest_detect['weight_delta']:.2f} \n Temperature: {latest_detect['temperature']:.2f} \n Humidity: {latest_detect['humidity']:.2f}"
-            )
+            st.write(f"Weight: {latest_detect['weight_delta']:.2f}")
+            st.write("Temperature: {latest_detect['temperature']:.2f}")
+            st.write("Humidity: {latest_detect['humidity']:.2f}")
             # TODO: Write detections here as well
             # Need to map class IDs back to class names
             # May require loading YAML file from model
