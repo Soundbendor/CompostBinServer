@@ -61,6 +61,8 @@ services:
       - mongoNetwork
     depends_on:
       - streamlit
+    secrets:
+      - sslKey
 
 # Create a bridged network for FastAPI and MongoDB to communicate over
 networks:
@@ -87,4 +89,6 @@ secrets:
     file: ./streamlit/.env
   streamlitCreds:
     file: ./streamlit/creds.yaml
+  sslKey:
+    file: /etc/ssl/private/server.key
 
