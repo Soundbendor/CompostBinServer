@@ -121,7 +121,7 @@ if auth_status:
         with col2:
             st.write("### Detected Foods and Confidence:")
             st.write(
-                f"Weight: {latest_detect['weight_delta']} \n Temperature: {latest_detect['temperature']} \n Humidity: {latest_detect['humidity']}"
+                f"Weight: {latest_detect['weight_delta']:.2f} \n Temperature: {latest_detect['temperature']:.2f} \n Humidity: {latest_detect['humidity']:.2f}"
             )
             # TODO: Write detections here as well
             # Need to map class IDs back to class names
