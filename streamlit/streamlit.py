@@ -61,8 +61,8 @@ def get_image(device_id: str, img_name: str) -> str:
     endpoint = f"{BASE_URL}/get_images"
     header = {"token": API_KEY}
     params = {"deviceID": device_id}
-    logging.error(f"DEBUG: {img_name}")
     img_name = os.path.splitext(f"segmentImage_{''.join(img_name.split('_')[1:])}")[0] + ".png"
+    logging.error(f"DEBUG: {img_name}")
     try:
         img_res = client.post(
             endpoint,
