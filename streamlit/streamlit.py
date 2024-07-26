@@ -61,6 +61,7 @@ def get_image(device_id: str, img_name: str) -> str:
     endpoint = f"{BASE_URL}/get_images"
     header = {"token": API_KEY}
     params = {"deviceID": device_id}
+    logging.error(f"DEBUG: {img_name}")
     try:
         img_res = client.post(
             endpoint,
@@ -128,7 +129,7 @@ if auth_status:
             st.write(f"Pressure: {latest_detect['pressure']:.2f}")
             st.write(f"Equivalent CO2: {latest_detect['co2_eq']:.2f}")
             st.write(f"tVOC: {latest_detect['tvoc']:.2f}")
-            st.write(f"Transcription: {latest_detect['transcription']:.2f}")
+            st.write(f"Transcription: {latest_detect['transcription']}")
             # TODO: Write detections here as well
             # Need to map class IDs back to class names
             # May require loading YAML file from model
