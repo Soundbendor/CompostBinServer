@@ -128,6 +128,10 @@ if auth_status:
             st.write(f"Equivalent CO2: {latest_detect['co2_eq']:.2f}")
             st.write(f"tVOC: {latest_detect['tvoc']:.2f}")
             st.write(f"Transcription: {latest_detect['transcription']}")
+            if latest_detect["segmentResults"] != "null.txt":
+                # TODO: Need API route for getting detections file from database
+                pass
+
             # TODO: Write detections here as well
             # Need to map class IDs back to class names
             # May require loading YAML file from model
