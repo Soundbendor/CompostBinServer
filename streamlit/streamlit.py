@@ -30,7 +30,6 @@ st.write("## 🍕 OSU Food Detection Viewer")
 
 load_dotenv("/run/secrets/streamlitAPIKey")
 API_KEY = os.getenv("API_KEY")
-logging.info(f"BAD DEBUG: {API_KEY}")
 
 client = httpx.Client()
 
@@ -62,8 +61,6 @@ def get_image(device_id: str, img_name: str) -> str:
     endpoint = f"{BASE_URL}/get_images"
     header = {"token": API_KEY}
     params = {"deviceID": device_id}
-    # img_name = os.path.splitext(f"segmentImage_{''.join(img_name.split('_')[1:])}")[0] + ".png"
-    # logging.error(f"DEBUG: {img_name}")
     try:
         img_res = client.post(
             endpoint,
@@ -88,7 +85,6 @@ def extract_zip(img_b: io.BytesIO) -> None:
 def get_latest_detection() -> dict:
     client = httpx.Client()
     img_info = get_image_info(DEVICE_ID, client)["items"][0]
-    logging.error(f"DEBUG: {img_info}")
     file_name = get_img_path(img_info)
     img_path = get_image(DEVICE_ID, file_name)
     img_info["file_name"] = img_path
@@ -121,7 +117,6 @@ if auth_status:
         col1, col2 = st.columns([2.3, 1], gap="medium")
         with col1:
             # INFO: Type warning here is not valid, if statement above protects type from bools
-            logging.error(f"DEBUG: {latest_detect["file_name"]}")
             st.image(latest_detect["file_name"], use_column_width=True)
         with col2:
             st.write("### Detected Foods and Confidence:")
