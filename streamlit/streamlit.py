@@ -121,13 +121,19 @@ if auth_status:
             st.image(latest_detect["file_name"], use_column_width=True)
         with col2:
             st.write("### Detected Foods and Confidence:")
-            st.write(f"Weight: {latest_detect['weight_delta']:.2f}")
+            st.write(f"Item Weight: {latest_detect['weight_delta']:.2f}")
+            st.write(f"Total Weight: {latest_detect['total_weight']:.2f}")
             st.write(f"Temperature: {latest_detect['temperature']:.2f}")
             st.write(f"Humidity: {latest_detect['humidity']:.2f}")
+            st.write(f"Pressure: {latest_detect['pressure']:.2f}")
+            st.write(f"Equivalent CO2: {latest_detect['co2_eq']:.2f}")
+            st.write(f"tVOC: {latest_detect['tvoc']:.2f}")
+            st.write(f"Transcription: {latest_detect['transcription']:.2f}")
             # TODO: Write detections here as well
             # Need to map class IDs back to class names
             # May require loading YAML file from model
             # In future, model API should expose endpoint with JSON map of class IDs
+            # Should be in latest_detect["segmentResults"]
 elif auth_status is False:
     st.error("Username/Password is incorrect!")
 else:
