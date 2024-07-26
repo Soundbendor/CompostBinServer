@@ -8,6 +8,8 @@ class CompostScan(BaseModel):
     depthImage: Annotated[str, "File Path"]
     heatmapImage: Annotated[str, "File Path"]
     topologyMap: Annotated[str, "File Path"]
+    segmentImage: Annotated[str, "File Path"]
+    segmentResults: Annotated[str, "File Path"]
     voiceRecording: Annotated[str, "File Path"]
     total_weight: float
     weight_delta: float
