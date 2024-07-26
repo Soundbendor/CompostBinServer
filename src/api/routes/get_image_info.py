@@ -18,8 +18,6 @@ logger = logging.getLogger("uvicorn.error")
     "/get_image_info",
     description="Get metadata about prior images and sensor scans",
 )
-
-# TODO: add time window with defaults
 def get_image_info(
     deviceID: Annotated[str, "rPi Serial Number"],
     after_date: str = "2023-01-01",

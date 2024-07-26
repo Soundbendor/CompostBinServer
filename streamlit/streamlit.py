@@ -117,12 +117,13 @@ if auth_status:
         col1, col2 = st.columns([2.3, 1], gap="medium")
         with col1:
             # INFO: Type warning here is not valid, if statement above protects type from bools
+            logging.error(f"DEBUG: {latest_detect["file_name"]}")
             st.image(latest_detect["file_name"], use_column_width=True)
         with col2:
             st.write("### Detected Foods and Confidence:")
             st.write(f"Weight: {latest_detect['weight_delta']:.2f}")
-            st.write("Temperature: {latest_detect['temperature']:.2f}")
-            st.write("Humidity: {latest_detect['humidity']:.2f}")
+            st.write(f"Temperature: {latest_detect['temperature']:.2f}")
+            st.write(f"Humidity: {latest_detect['humidity']:.2f}")
             # TODO: Write detections here as well
             # Need to map class IDs back to class names
             # May require loading YAML file from model
