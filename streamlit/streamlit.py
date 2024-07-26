@@ -18,7 +18,7 @@ PREVIEW_RESULTS_LIMIT = 15
 # Future update should include drop-down menu for device serial number
 # Will require mapping to device IDs
 # DEVICE_ID = "c00ef8a4d3dda476"
-DEVICE_ID = b11aa725c3ecadd7"
+DEVICE_ID = "b11aa725c3ecadd7"
 BASE_URL = "http://sb-binsight.dri.oregonstate.edu:30080/api"
 
 st.set_page_config(layout="wide")
