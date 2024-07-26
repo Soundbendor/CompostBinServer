@@ -25,7 +25,7 @@ st.set_page_config(layout="wide")
 # after it's been refreshed 100 times.
 refresh_count = st_autorefresh(interval=5000, limit=1000000, key="fizzbuzzcounter")
 
-st.write("## 🍕 OSU Food Detection Viewer Dev Test")
+st.write("## 🍕 OSU Food Detection Viewer")
 
 load_dotenv("/run/secrets/streamlitAPIKey")
 API_KEY = os.getenv("API_KEY")
@@ -86,6 +86,7 @@ def extract_zip(img_b: io.BytesIO) -> None:
 def get_latest_detection() -> dict:
     client = httpx.Client()
     img_info = get_image_info(DEVICE_ID, client)["items"][0]
+    logging.error(f"DEBUG: {img_info}")
     file_name = get_img_path(img_info)
     img_path = get_image(DEVICE_ID, file_name)
     img_info["file_name"] = img_path
