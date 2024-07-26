@@ -97,7 +97,7 @@ def get_latest_detection() -> dict:
 
 def get_img_path(detect: dict) -> str:
     try:
-        return detect["segmentImage"]
+        return os.path.basename(detect["segmentImage"])
     except KeyError:
         return detect["colorImage"]
 
