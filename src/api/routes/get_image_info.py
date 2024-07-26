@@ -45,5 +45,5 @@ def get_image_info(
             "deviceID": 1,
             "annotated": 1,
         },
-        sort={"lastUpdated": -1},
+        sort={"createdAt": -1},
     )
