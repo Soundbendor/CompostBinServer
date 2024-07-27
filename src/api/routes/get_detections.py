@@ -6,7 +6,7 @@ from src.core import security
 router = APIRouter()
 
 
-@router.post(
+@router.get(
     "/get_detections",
     description="Get results file for a given image",
 )
