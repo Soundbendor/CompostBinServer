@@ -113,10 +113,8 @@ name, auth_status, username = authenticator.login()
 if auth_status:
     latest_detect = get_latest_detection()
     df = pd.read_csv("food_waste_map.csv", index_col=0, encoding="latin1")
-    print(df)
 
     if latest_detect:
-        # TODO: Parse latest_detect
         st.write("#### Latest Prediction:")
         col1, col2 = st.columns([2.3, 1], gap="medium")
         with col1:
