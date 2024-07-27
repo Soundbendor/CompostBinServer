@@ -112,7 +112,7 @@ name, auth_status, username = authenticator.login()
 
 if auth_status:
     latest_detect = get_latest_detection()
-    df = pd.read_csv("food_waste_map.csv", encoding="latin1")
+    df = pd.read_csv("food_waste_map.csv", index_col=0, encoding="latin1")
     print(df)
 
     if latest_detect:
@@ -144,7 +144,7 @@ if auth_status:
                 ).json()
                 for det in detection_indices["detections"]:
                     # TODO: Map back to class names
-                    st.write(df[det]["Food Item"])
+                    st.write(df[int(det)]["Food Item"])
 
 elif auth_status is False:
     st.error("Username/Password is incorrect!")
