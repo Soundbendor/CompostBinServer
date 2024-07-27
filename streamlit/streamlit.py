@@ -113,6 +113,7 @@ name, auth_status, username = authenticator.login()
 if auth_status:
     latest_detect = get_latest_detection()
     df = pd.read_csv("food_waste_map.csv", encoding="latin1")
+    print(df)
 
     if latest_detect:
         # TODO: Parse latest_detect
