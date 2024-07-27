@@ -119,7 +119,7 @@ if auth_status:
         col1, col2 = st.columns([2.3, 1], gap="medium")
         with col1:
             # INFO: Type warning here is not valid, if statement above protects type from bools
-            st.image(latest_detect["file_name"], use_column_width=True)
+            st.image(latest_detect["file_name"], use_column_width="auto")
         with col2:
             st.write("### Sensor Values:")
             st.write(f"Item Weight: {latest_detect['weight_delta']:.2f}")
@@ -140,7 +140,7 @@ if auth_status:
                 detection_indices = client.get(
                     endpoint, headers=header, params=params
                 ).json()
-                st.write("### Detections")
+                st.write("### Detections:")
                 for det in detection_indices["detections"]:
                     st.write(df.iloc[int(det)]["Food Item"])
 
