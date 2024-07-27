@@ -19,4 +19,4 @@ def get_detections(
     # Load text file as CSV
     df = pd.read_csv(file_name, header=None, delimiter="\s+")
     print(df)
-    return {"status": True, "detections": df.iloc[:, 0]}
+    return {"status": True, "detections": list(df.iloc[:, 0])}
