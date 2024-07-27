@@ -123,7 +123,7 @@ if auth_status:
             # INFO: Type warning here is not valid, if statement above protects type from bools
             st.image(latest_detect["file_name"], use_column_width=True)
         with col2:
-            st.write("### Detected Foods and Confidence:")
+            st.write("### Sensor Values:")
             st.write(f"Item Weight: {latest_detect['weight_delta']:.2f}")
             st.write(f"Total Weight: {latest_detect['total_weight']:.2f}")
             st.write(f"Temperature: {latest_detect['temperature']:.2f}")
@@ -142,8 +142,8 @@ if auth_status:
                 detection_indices = client.get(
                     endpoint, headers=header, params=params
                 ).json()
+                st.write("### Detections")
                 for det in detection_indices["detections"]:
-                    # TODO: Map back to class names
                     st.write(df.iloc[int(det)]["Food Item"])
 
 elif auth_status is False:
