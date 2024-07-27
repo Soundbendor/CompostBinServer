@@ -144,7 +144,7 @@ if auth_status:
                 ).json()
                 for det in detection_indices["detections"]:
                     # TODO: Map back to class names
-                    st.write(df[int(det)]["Food Item"])
+                    st.write(df.iloc[int(det)]["Food Item"])
 
 elif auth_status is False:
     st.error("Username/Password is incorrect!")
