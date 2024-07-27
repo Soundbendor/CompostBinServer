@@ -94,6 +94,7 @@ def get_latest_detection() -> dict:
 def get_img_path(detect: dict) -> str:
     try:
         return os.path.basename(detect["segmentImage"])
+        return os.path.basename(detect["segmentImage"])
     except KeyError:
         return detect["colorImage"]
 
@@ -129,14 +130,17 @@ if auth_status:
             st.write(f"tVOC: {latest_detect['tvoc']:.2f}")
             st.write(f"Transcription: {latest_detect['transcription']}")
             if latest_detect["segmentResults"] != "null.txt":
-                # TODO: Need API route for getting detections file from database
-                pass
+                endpoint = f"{BASE_URL}/get_detections"
+                header = {"token": API_KEY}
+                params = {
+                    "device_id": latest_detect["deviceID"],
+                    "file_name": latest_detect["segmentResults"],
+                }
+                detection_indices = client.get(endpoint, headers=header, params=params)
+                for det in detection_indices:
+                    # TODO: Map back to class names
+                    st.write(det)
 
-            # TODO: Write detections here as well
-            # Need to map class IDs back to class names
-            # May require loading YAML file from model
-            # In future, model API should expose endpoint with JSON map of class IDs
-            # Should be in latest_detect["segmentResults"]
 elif auth_status is False:
     st.error("Username/Password is incorrect!")
 else:
