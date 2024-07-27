@@ -14,7 +14,7 @@ RUN pip3 install --no-cache-dir -r requirements.txt
 
 COPY streamlit.py /code
 COPY .streamlit/ /code/.streamlit/
-COPY ../cfg/food_waste_map.csv /code
+COPY cfg/food_waste_map.csv /code/food_waste_map.csv
 
 EXPOSE 8501
 
