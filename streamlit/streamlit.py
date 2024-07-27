@@ -139,7 +139,7 @@ if auth_status:
                 detection_indices = client.get(
                     endpoint, headers=header, params=params
                 ).json()
-                for det in detection_indices["items"]["detections"]:
+                for det in detection_indices["detections"]:
                     # TODO: Map back to class names
                     st.write(det)
 
