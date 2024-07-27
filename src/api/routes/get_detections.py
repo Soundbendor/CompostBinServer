@@ -15,7 +15,7 @@ def get_detections(
     device_id: str,
     authenticated: bool = Depends(security.validate_request),
 ):
-    path = f"data/{device_id}/{file_name}"
+    # path = f"data/{device_id}/{file_name}"
     # Load text file as CSV
-    df = pd.read_csv(path, header=None, delimiter="\s+")
+    df = pd.read_csv(file_name, header=None, delimiter="\s+")
     return {"status": True, "detections": df.iloc[:, 0]}
