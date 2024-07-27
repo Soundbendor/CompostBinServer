@@ -137,7 +137,7 @@ if auth_status:
                     "file_name": latest_detect["segmentResults"],
                 }
                 detection_indices = client.get(endpoint, headers=header, params=params)
-                for det in detection_indices:
+                for det in detection_indices["items"]["detections"]:
                     # TODO: Map back to class names
                     st.write(det)
 
