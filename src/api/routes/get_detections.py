@@ -18,5 +18,4 @@ def get_detections(
     # path = f"data/{device_id}/{file_name}"
     # Load text file as CSV
     df = pd.read_csv(file_name, header=None, delimiter="\s+")
-    print(df)
     return {"status": True, "detections": list(df.iloc[:, 0])}

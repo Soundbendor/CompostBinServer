@@ -1,0 +1,323 @@
+New Index,Food Item,Food201 Index,food201,foodseg103,uecfoodpix
+0,Apple Pie,1,0,,
+1,Arugula,2,1,,
+2,Asparagus,3,2,84,
+3,Au Jus,4,3,,
+4,Avocado,5,4,27,
+5,Baby Back Ribs,6,5,,
+6,Bacon,7,6,,
+7,Baked Potato,8,7,,
+8,Baklava,9,8,,
+9,Basil,10,9,,
+10,Bean Sprouts,11,10,91,
+11,Beans,12,11,,
+12,Beef ,13,12,,92
+13,Beef Carpaccio,14,13,,
+14,Beef Tartare,15,14,,
+15,Beer,16,15,,
+16,Beet Salad,17,16,,
+17,Beignets ,18,17,,
+18,Berries,19,18,,
+19,bibimbap,20,19,,11
+20,Black Beans,21,20,,
+21,Blackberries,22,21,,
+22,Blueberries,23,22,31,
+23,Bread,24,23,57,12|15
+24,Bread Pudding,26,24,,
+25,Breakfast Burrito,27,25,,
+26,Broccoli,28,26,86,
+27,Bruschetta,29,27,,
+28,bun,30,28,,
+29,Butter,31,29,,
+30,Cabbage,32,30,90,
+31,Ceasar Salad,33,31,,
+32,Cake,34,32,9,
+33,Cannoli,35,33,,
+34,Caprese Salad,36,34,,
+35,Carrot Cake,38,35,,
+36,Carrot,39,36,83,
+37,Celery,40,37,87,
+38,Ceviche,41,38,,
+39,Cheese,42,39,,
+40,Cheese Plate,43,40,,
+41,Cheeseburger,44,41,,
+42,Cheesecake,45,42,,
+43,Chicken,46,43,,80
+44,Chicken Curry,47,44,,
+45,Chicken Quesidilla,48,45,,
+46,Chicken Wings,49,46,,
+47,Chives,50,47,,
+48,Chocolate Cake,51,48,,
+49,Chocolate Mousse,52,49,,
+50,Chocolate Sauce,53,50,,
+51,Churros,54,51,,
+52,Cilantro,55,52,88,
+53,Clam Chowder,56,53,,
+54,Club Sandwich,57,54,,
+55,Cocktail Sauce,58,55,,
+56,Coffee,59,56,12,
+57,Coleslaw,60,57,,
+58,Corn,61,58,58,
+59,Crab Cakes,63,59,,
+60,Crackers,64,60,,
+61,Cream,65,61,,
+62,Crème Brulee,66,62,,
+63,Croque Madame,67,63,,
+64,Croutons,68,64,,
+65,Cucumber ,69,65,81,
+66,Cup cakes,70,66,,
+67,Deviled Eggs,72,67,,
+68,Dipping Sauce,73,68,,
+69,Donuts,74,69,,
+70,dumplings,75,70,,81
+71,Edamame,76,71,,
+72,Eggs,77,72,23,
+73,Eggs Benedict,78,73,,
+74,Escargots,79,74,,
+75,Falafel,80,75,,
+76,Filet Mingon,81,76,,
+77,Fish,82,77,53,
+78,Fish and chips,83,78,,
+79,Foie gras,84,79,,
+80,french fries,85,80,2,98
+81,french onion soup,86,81,,
+82,french toast,87,82,,
+83,fried calamari,88,83,,
+84,fried egg,89,84,,
+85,fried rice,90,85,,9
+86,frosting,91,86,,
+87,frozen yogurt,92,87,,
+88,garlic bread,93,88,,
+89,garnish,94,89,,
+90,ginger,95,90,77,
+91,gnocchi,96,91,,
+92,grape,97,92,40,
+93,gravy,98,93,,
+94,greek salad,99,94,,
+95,green beans,100,95,94|95,
+96,green onions,101,96,75,
+97,greens,102,97,,
+98,grilled cheese sandwich,103,98,,
+99,grilled salmon,104,99,,46
+100,gracamole,105,100,,
+101,gyoza,106,101,,
+102,ham,107,102,,
+103,hamburger,108,103,59,17
+104,hash browns ,109,104,,
+105,home fries,110,105,,
+106,hot and sour soup,111,106,,
+107,hot dog,112,107,,97
+108,huevos rancheros ,113,108,,
+109,hummus,114,109,,
+110,ice cream,115,110,7,
+111,ketchup,116,111,,
+112,lasagna,117,112,,
+113,lemon,118,113,36,
+114,lettuce,119,114,79,
+115,lime slice,120,115,,
+116,lobster bisque,121,116,,
+117,lobster roll sandwich,122,117,,
+118,macaroni and cheese,123,118,,
+119,macarons,124,119,,
+120,mashed potatoes,126,120,,
+121,mint,127,121,,
+122,miso soup,128,122,,36|90
+123,mixed fruit,129,123,,
+124,mixed greens,130,124,,
+125,mixed vegetables,131,125,,
+126,mushrooms,132,126,96|97|98|99|100,
+127,mussels,133,127,,
+128,mustard,134,128,,
+129,nachos,136,129,,
+130,noodles,137,130,64,72
+131,nuts,138,131,,
+132,olives,139,132,34,
+133,omlette,140,133,,40|82
+134,onion rings,141,134,,
+135,onion,142,135,92,
+136,orange,143,136,43,
+137,oysters,145,137,,
+138,pad thai,146,138,,
+139,paella,147,139,,
+140,pancakes,148,140,,28
+141,panna cotta,149,141,,
+142,parmesan cheese,150,142,,
+143,parsley,151,143,,
+144,peas,152,144,,
+145,peking duck,153,145,47,
+146,pepper,154,146,93,
+147,pho,155,147,,
+148,pickles,156,148,,
+149,pita bread,157,149,,
+150,pizza,158,150,60,18|95
+151,pork,159,151,46,
+152,potato chips,160,152,,
+153,potatoes,161,153,69,
+154,poutine,162,154,,
+155,powdered sugar,163,155,,
+156,prime rib,164,156,,
+157,pulled pork sandwich,165,157,,
+158,ramen,166,158,,23|96
+159,raspberries,167,159,32,
+160,ravioli,168,160,,
+161,red velvet cake,169,161,,
+162,rice,170,162,65,1
+163,risotto,171,163,,
+164,salad,172,164,101,87
+165,salsa,173,165,,
+166,samosa,174,166,,
+167,sashimi,175,167,,48|76
+168,sauce,176,168,51,
+169,sausage,177,169,48,38
+170,scallops,178,170,,
+171,seaweed salad,179,171,,
+172,shrimp,180,172,55,79
+173,shrimp and grits,181,173,,
+174,soup,182,174,56,
+175,sour cream,183,175,,
+176,soy sauce,184,176,,
+177,spaghetti bolognese,185,177,,
+178,spaghetti carbonara,186,178,,
+179,spinach,187,179,,
+180,spring rolls,188,180,,
+181,steak,189,181,45,
+182,strawberries,190,182,29,
+183,strawberry shortcake,191,183,,
+184,sushi,192,184,,7|77
+185,syrup,193,185,,
+186,tacos,194,186,,
+187,takoyaki,195,187,,29
+188,tartar sauce,196,188,,
+189,tiramisu,197,189,,
+190,toast,198,190,,
+191,tomato sauce,199,191,,
+192,tomato slice,200,192,,
+193,tortilla,201,193,,
+194,tortilla chips,202,194,,
+195,tuna tartare,203,195,,
+196, waffles,204,196,,
+197,wasabi,205,197,,
+198,whipped cream,206,198,,
+199,wine,207,199,10,
+200,chocolate,208,200,3,
+201,candy, ,,0,
+202,egg tart,,,1,
+203,biscuit,,,4,
+204,popcorn,,,5,
+205,pudding,,,6,
+206,cheese butter,,,8,
+207,milkshake,,,11,
+208,juice,,,13,
+209,milk ,,,14,
+210,tea,,,15,
+211,almond,,,16,
+212,red beans,,,17,
+213,cashew,,,18,
+214,dried cranberries,,,19,
+215,soy,,,20,
+216,walnut,,,21,
+217,peanut,,,22,
+218,Apple,,,24,
+219,date,,,25,
+220,apricot,,,26,
+221,banana,,,28,
+222,cherry,,,30,
+223,mango,,,33,
+224,peach,,,35,
+225,pear,,,37,
+226,fig,,,38,
+227,pineapple,,,39,
+228,kiwi,,,41,
+229,melon,,,42,
+230,watermelon,,,44,
+231,fried meat,,,49,
+232,lamb,,,50,
+233,crab,,,52,
+234,shellfish,,,54,
+235,steamed pork buns,,,61,
+236,wonton dumplings,,,62,
+237,pasta,,,63,
+238,pie,,,66,
+239,tofu,,,67,70
+240,eggplant,,,68,
+241,garlic ,,,70,
+242,cauliflower ,,,71,
+243,tomato,,,72,
+244,kelp,,,73,
+245,seaweed,,,74,
+246,rape,,,76,
+247,okra,,,78,
+248,pumpkin,,,80,
+249,white radish,,,82,
+250,bamboo shoots,,,85,
+251,sugar-snap peas,,,89,
+252,other,,,102,101
+253,eels on rice,,,,2
+254,pilaf,,,,3
+255,oyakodon,,,,4
+256,katsudon,,,,5
+257,beef curry,,,,6
+258,chicken rice,,,,8
+259,tempura,,,,10|54
+260,croissant,,,,13
+261,roll bread,,,,14
+262,chip butty,,,,16
+263,sandwich,,,,19
+264,udon noodle,,,,20
+265,tempura udon,,,,21
+266,soba noodle,,,,22
+267,beef noodle,,,,24
+268,tensin noodle,,,,25
+269,fried noodle,,,,26
+270,spaghetti,,,,27
+271,gratin,,,,30
+272,sauteed vegetables,,,,31
+273,croquette,,,,32
+274,grilled eggplant,,,,33
+275,sauteed spinach,,,,34
+276,vegetable tempura,,,,35
+277,potage soup,,,,37
+278,oden,,,,39
+279,ganmodoki,,,,41
+280,jiaozi,,,,42
+281,stew,,,,43
+282,tereyaki grilled fish,,,,44
+283,fried fish,,,,45
+284,salmon meuniere,,,,47
+285,grilled pacific saury,,,,49
+286,sukiyaki,,,,50
+287,sweet and sour pork,,,,51
+288,lightly roasted fish,,,,52
+289,steamed egg hotchpotch,,,,53
+290,fried chicken,,,,55
+291,sirloin cutlet,,,,56
+292,nanbanzuke,,,,57
+293,boiled fish,,,,58
+294,seasoned beef with potatoes,,,,59
+295,hamburg steak,,,,60
+296,beefsteak,,,,61
+297,dried fish,,,,62
+298,ginger pork saute,,,,63
+299,spicy chili-flavored tofu,,,,64
+300,yakitori,,,,65
+301,cabbage roll,,,,66
+302,rolled omlet,,,,67
+303,sunny-side up eggs,,,,68
+304,fermented soybeans,,,,69
+305,egg roll,,,,71
+306,stir-fried beef and peppers,,,,73
+307,simmered pork,,,,74
+308,boiled chicken and vegetables,,,,75
+309,taiyaki,,,,78
+310,cutlet curry,,,,83
+311,spaghetti meat sauce,,,,84
+312,fried shrimp,,,,85
+313,potato salad,,,,86
+314,macaroni salad,,,,88
+315,Kenchinjiru,,,,89
+316,chinese soup,,,,91
+317,kinpira gobo,,,,93
+318,onigiri,,,,94
+319,takikomi gohan,,,,99
+320,goya champuru,,,,100
+321,beverage,,,,102

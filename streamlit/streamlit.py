@@ -4,6 +4,7 @@ import os
 import zipfile
 
 import httpx
+import pandas as pd
 import streamlit_authenticator as stauth
 import yaml
 from dotenv import load_dotenv
@@ -111,6 +112,7 @@ name, auth_status, username = authenticator.login()
 
 if auth_status:
     latest_detect = get_latest_detection()
+    df = pd.read_csv("food_waste_map.csv", encoding="latin1")
 
     if latest_detect:
         # TODO: Parse latest_detect
@@ -141,7 +143,7 @@ if auth_status:
                 ).json()
                 for det in detection_indices["detections"]:
                     # TODO: Map back to class names
-                    st.write(det)
+                    st.write(df[det]["Food Item"])
 
 elif auth_status is False:
     st.error("Username/Password is incorrect!")
