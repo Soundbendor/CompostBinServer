@@ -13,7 +13,6 @@ from streamlit_autorefresh import st_autorefresh
 from yaml.loader import SafeLoader
 
 import streamlit as st
-from api.routes.get_device_list import get_device_list
 
 PREVIEW_RESULTS_LIMIT = 15
 BASE_URL = "http://sb-binsight.dri.oregonstate.edu:30080/api"
