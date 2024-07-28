@@ -83,3 +83,9 @@ class MongoDriver:
             )
         except OperationFailure:
             return False
+
+    def get_devices(self):
+        try:
+            return self.scan_db["compost_entries"].distinct("deviceID")
+        except OperationFailure:
+            return False

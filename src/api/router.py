@@ -6,6 +6,7 @@ from src.api.routes import (
     detect_update,
     file_upload,
     get_detections,
+    get_device_list,
     get_image_info,
     get_images,
     heartbeat,
@@ -26,3 +27,4 @@ api_router.include_router(update_annotation.router, tags=["update_annotation"])
 api_router.include_router(upload_logs.router, tags=["diagnostics"])
 api_router.include_router(detect_update.router, tags=["diagnostics"])
 api_router.include_router(check_for_updates.router, tags=["diagnostics"])
+api_router.include_router(get_device_list.router, tags=["get_device_list"])

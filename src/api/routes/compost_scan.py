@@ -12,8 +12,6 @@ db = MongoDriver()
     "/scan",
     description="Update database with sensor scan from compost bin",
 )
-
-# TODO -
 def compost_scan(
     scan: CompostScan, authenticated: bool = Depends(security.validate_request)
 ):
