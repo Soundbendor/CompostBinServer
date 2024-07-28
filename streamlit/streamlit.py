@@ -2,6 +2,7 @@ import io
 import logging
 import os
 import zipfile
+from typing import List
 
 import httpx
 import pandas as pd
@@ -27,7 +28,7 @@ st.write("## 🍕 OSU Food Detection Viewer")
 load_dotenv("/run/secrets/streamlitAPIKey")
 API_KEY = os.getenv("API_KEY")
 
-client = httpx.Client()
+# client = httpx.Client()
 
 
 def get_user_creds() -> dict:
@@ -35,64 +36,77 @@ def get_user_creds() -> dict:
         return yaml.load(f, Loader=SafeLoader)
 
 
-def get_image_info(device_id: str, client: httpx.Client) -> dict:
-    endpoint = f"{BASE_URL}/get_image_info"
-    header = {"token": API_KEY}
-    params = {
-        "deviceID": device_id,
-        "after_date": "2023-01-01",
-        "after_time": "00:00:00",
-        "page": 1,
-        "size": 1,
-    }
-    try:
-        response = client.get(endpoint, params=params, headers=header)
-        return response.json()
-    except Exception as e:
-        logging.error(f"Exception on endpoint {endpoint}: {e}")
-        raise HTTPError("Failed to retrieve image info from API")
+class APIDriver:
+    def __init__(self) -> None:
+        self.client = httpx.Client()
+        self.header = {"token": API_KEY}
 
+    def get_latest_detection(self, device_id: str) -> dict:
+        img_info = self._get_image_info(device_id)["items"][0]
+        file_name = self._get_img_path(img_info)
+        img_path = self._get_image(device_id, file_name)
+        img_info["file_name"] = img_path
+        return img_info
 
-def get_image(device_id: str, img_name: str) -> str:
-    endpoint = f"{BASE_URL}/get_images"
-    header = {"token": API_KEY}
-    params = {"deviceID": device_id}
-    try:
-        img_res = client.post(
-            endpoint,
-            params=params,
-            headers=header,
-            json=[img_name],
-        )
-        img_bin = io.BytesIO(img_res.content)
-        img_path = f"/tmp/archive/{img_name}"
-        extract_zip(img_bin)
-        return img_path
-    except Exception as e:
-        logging.error(f"Exception on endpoint {endpoint}: {e}")
-        raise HTTPError("Failure to retrieve images from API")
+    def get_device_list(self) -> List[str]:
+        endpoint = f"{BASE_URL}/get_device_list"
+        device_ids = self.client.get(endpoint, headers=self.header).json()["devices"]
+        return device_ids
 
+    def get_detections(self, device_id: str, results_path: str) -> List[str]:
+        endpoint = f"{BASE_URL}/get_detections"
+        params = {
+            "device_id": device_id,
+            "file_name", results_path
+        }
+        detection_indices = self.client.get(
+            endpoint, headers=self.header, params=params
+        ).json()
+        return detection_indices
 
-def extract_zip(img_b: io.BytesIO) -> None:
-    z = zipfile.ZipFile(img_b)
-    z.extractall("/tmp/archive")
+    def _get_image_info(self, device_id: str) -> dict:
+        endpoint = f"{BASE_URL}/get_image_info"
+        params = {
+            "deviceID": device_id,
+            "after_date": "2023-01-01",
+            "after_time": "00:00:00",
+            "page": 1,
+            "size": 1,
+        }
+        try:
+            response = self.client.get(endpoint, params=params, headers=self.header)
+            return response.json()
+        except Exception as e:
+            logging.error(f"Exception on endpoint {endpoint}: {e}")
+            raise HTTPError("Failed to retrieve image info from API")
 
+    def _get_image(self, device_id: str, img_name: str) -> str:
+        endpoint = f"{BASE_URL}/get_images"
+        params = {"deviceID": device_id}
+        try:
+            img_res = self.client.post(
+                endpoint,
+                params=params,
+                headers=self.header,
+                json=[img_name],
+            )
+            img_bin = io.BytesIO(img_res.content)
+            img_path = f"/tmp/archive/{img_name}"
+            self._extract_zip(img_bin)
+            return img_path
+        except Exception as e:
+            logging.error(f"Exception on endpoint {endpoint}: {e}")
+            raise HTTPError("Failure to retrieve images from API")
 
-def get_latest_detection(device_id: str) -> dict:
-    client = httpx.Client()
-    img_info = get_image_info(device_id, client)["items"][0]
-    file_name = get_img_path(img_info)
-    img_path = get_image(device_id, file_name)
-    img_info["file_name"] = img_path
-    return img_info
+    def _extract_zip(self, img_b: io.BytesIO) -> None:
+        z = zipfile.ZipFile(img_b)
+        z.extractall("/tmp/archive")
 
-
-def get_img_path(detect: dict) -> str:
-    try:
-        return os.path.basename(detect["segmentImage"])
-        return os.path.basename(detect["segmentImage"])
-    except KeyError:
-        return detect["colorImage"]
+    def _get_img_path(self, detect: dict) -> str:
+        try:
+            return os.path.basename(detect["segmentImage"])
+        except KeyError:
+            return detect["colorImage"]
 
 
 creds = get_user_creds()
@@ -102,19 +116,18 @@ authenticator = stauth.Authenticate(
     creds["cookie"]["key"],
     creds["cookie"]["expiry_days"],
 )
-
+api = APIDriver()
 name, auth_status, username = authenticator.login()
 
 if auth_status:
     df = pd.read_csv("food_waste_map.csv", index_col=0, encoding="latin1")
 
-    endpoint = f"{BASE_URL}/get_device_list"
-    headers = {"token": API_KEY}
-    device_ids = client.get(endpoint, headers=headers).json()["devices"]
-    device_id = st.selectbox("Device ID", device_ids)
+    device_id = api.get_device_list()
+    device_id = st.selectbox("Device ID", device_ids)  # type: ignore
 
     if device_id:
-        latest_detect = get_latest_detection(device_id)
+        # TODO: If the number of results for this given device ID is 0, do something to handle it.
+        latest_detect = api.get_latest_detection(device_id)
         if latest_detect:
             st.write("#### Latest Prediction:")
             col1, col2 = st.columns([2.3, 1], gap="medium")
@@ -132,15 +145,8 @@ if auth_status:
                 st.write(f"tVOC: {latest_detect['tvoc']:.2f}")
                 st.write(f"Transcription: {latest_detect['transcription']}")
                 if latest_detect["segmentResults"] != "null.txt":
-                    endpoint = f"{BASE_URL}/get_detections"
-                    header = {"token": API_KEY}
-                    params = {
-                        "device_id": latest_detect["deviceID"],
-                        "file_name": latest_detect["segmentResults"],
-                    }
-                    detection_indices = client.get(
-                        endpoint, headers=header, params=params
-                    ).json()
+                    # TODO: Get detections api driver call here
+                    detection_indices = api.get_detections(latest_detect["deviceID"], latest_detect["segmentResults"])
                     st.write("### Detections:")
                     for det in detection_indices["detections"]:
                         st.write(df.iloc[int(det)]["Food Item"])
