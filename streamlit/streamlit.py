@@ -9,7 +9,7 @@ from streamlit_autorefresh import st_autorefresh
 from yaml.loader import SafeLoader
 
 import streamlit as st
-from streamlit.api_driver import APIDriver
+from api_driver import APIDriver
 
 PREVIEW_RESULTS_LIMIT = 15
 
@@ -86,10 +86,11 @@ def main():
     # Build webpage object
     page = StreamlitPage()
     auth = page.run_auth_workflow()
-    df = page.read_class_map()
-    device_id = page.select_device()
-    if device_id:
-        page.latest_detection(df, device_id)
+    if auth:
+        df = page.read_class_map()
+        device_id = page.select_device()
+        if device_id:
+            page.latest_detection(df, device_id)
 
 
 if __name__ == "__main__":
