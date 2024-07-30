@@ -5,3 +5,4 @@ data/*
 streamlit/.env
 streamlit/creds.yaml
 streamlit/*.pem
+nginx/certs
