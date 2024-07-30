@@ -23,7 +23,6 @@ class MongoDriver:
             password = file.read().strip()
 
         self.client = MongoClient(f"mongodb://{username}:{password}@mongodb/", 27017)
-        # self.client = MongoClient(f"mongodb://mongodb", 27017)
         self.scan_db = self.client["compost_bin_dev"]
         self.log_db = self.client["compost_bin_logs"]
 
