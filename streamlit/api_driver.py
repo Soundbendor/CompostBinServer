@@ -22,7 +22,11 @@ class APIDriver:
         return str(os.getenv("API_KEY"))
 
     def get_latest_detection(self, device_id: str) -> dict:
-        img_info = self._get_image_info(device_id)["items"][0]
+        img_info = self._get_image_info(device_id)["items"]
+        # Terrible monkeypatch
+        # If more than one image result returned, ensure we only get the first one
+        if isinstance(img_info, list):
+            img_info = img_info[0]
         file_name = self._get_img_path(img_info)
         img_path = self._get_image(device_id, file_name)
         img_info["file_name"] = img_path
