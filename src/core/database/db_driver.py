@@ -86,6 +86,8 @@ class MongoDriver:
 
     def get_devices(self):
         try:
-            return self.scan_db["compost_entries"].distinct("deviceID")
+            return self.scan_db["compost_entries"].distinct(
+                "deviceID", filter={"segmentImage": {"exists": True}}
+            )
         except OperationFailure:
             return False
