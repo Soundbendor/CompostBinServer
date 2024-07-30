@@ -85,6 +85,9 @@ class APIDriver:
 
     def _get_img_path(self, detect: dict) -> str:
         try:
-            return os.path.basename(detect["segmentImage"])
+            path = os.path.basename(detect["segmentImage"])
+            if path == "null.png":
+                return detect["colorImage"]
+            return path
         except KeyError:
             return detect["colorImage"]
