@@ -40,6 +40,7 @@ class MongoDriver:
         except OperationFailure:
             return False
 
+    # TODO: Should this be updating the "annotated" bool as well?
     def update_record(
         self, deviceID: str, image_name: str, annotation: List[Annotation]
     ) -> bool:
