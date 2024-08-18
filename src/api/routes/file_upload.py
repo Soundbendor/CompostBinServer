@@ -83,10 +83,10 @@ async def file_upload(
 
     # Overwrite image with scaled, cropped image
     img = cv2.imread(f"{outputDIR}{returnDict['colorImage']}")
-    if img:
+    try:
         img = _scale_image(_center_crop(img, 480, 480))
         cv2.imwrite(f"{outputDIR}{returnDict['colorImage']}", img)
-    else:
+    except AttributeError:
         raise HTTPException(500, detail="Corrupt Image")
 
     # Call CV on incoming image
