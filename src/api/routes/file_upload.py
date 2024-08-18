@@ -4,7 +4,7 @@ from time import gmtime, strftime, time
 from typing import Annotated
 
 import cv2
-from fastapi import APIRouter, Depends, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 
 from src.core import security
 from src.services.detection_model import FoodWasteDetector, _center_crop, _scale_image
@@ -55,6 +55,8 @@ async def file_upload(
     listOfKeys = list(returnDict.keys())
     currentTime = time()
 
+    # Check to make sure all files are there
+
     # Create a new folder for the given device ID
     if not os.path.exists(outputDIR):
         os.mkdir(outputDIR)
@@ -75,6 +77,8 @@ async def file_upload(
                 outFile.write(fileContents)
             returnDict[listOfKeys[i]] = outputFile
         else:
+            # If a file is missing, we should throw an exception
+            raise HTTPException(422, detail="Unprocessible - missing file")
             returnDict["status"] = False
 
     # Overwrite image with scaled, cropped image
