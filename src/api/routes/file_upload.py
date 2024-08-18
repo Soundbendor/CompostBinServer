@@ -83,8 +83,11 @@ async def file_upload(
 
     # Overwrite image with scaled, cropped image
     img = cv2.imread(f"{outputDIR}{returnDict['colorImage']}")
-    img = _scale_image(_center_crop(img, 480, 480))
-    cv2.imwrite(f"{outputDIR}{returnDict['colorImage']}", img)
+    if img:
+        img = _scale_image(_center_crop(img, 480, 480))
+        cv2.imwrite(f"{outputDIR}{returnDict['colorImage']}", img)
+    else:
+        raise HTTPException(500, detail="Corrupt Image")
 
     # Call CV on incoming image
     results = model.predict(f"{outputDIR}{returnDict['colorImage']}")
