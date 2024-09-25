@@ -1,15 +1,22 @@
+import logging
 import os
 import shutil
 from time import gmtime, strftime, time
 from typing import Annotated
 
 import cv2
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from PIL import Image
 
 from src.core import security
-from src.services.detection_model import FoodWasteDetector, _center_crop, _scale_image
+from src.services.detection_model import (FoodWasteDetector, _center_crop,
+                                          _scale_image)
 
 OUTPUT_DIRECTORY = "/data/"
+# WARN: BAD, AWFUL, AND TERRIBLE
+# REMOVE HARD-CODED API KEY
+API_KEY = "3caa2383-35e5-4e88-a20e-b8d31b418955"
 
 router = APIRouter()
 # WARN: This is a nightmare!
@@ -23,6 +30,33 @@ model = FoodWasteDetector()
     "/upload_files",
     description="Upload our data files to the server",
 )
+
+# TODO: Write a simple client function that makes an HTTP call to HPC server
+# with colorImage provided
+# This function should probably include the device ID as well,
+# so that we can update the database record segmentImage field
+
+
+def seg_queue(deviceID: str, colorImagePath: str) -> None:
+    client = httpx.Client()
+    endpoint = "http://cn-m-2.hpc.engr.oregonstate.edu:34880/api/model/predict"
+    files = {"img": colorImagePath}
+    headers = {"token": API_KEY}
+    # TODO: Async process images, leave them in queue in case of exception
+    try:
+        # Response should contain binary data for segmented image
+        response = client.post(endpoint, headers=headers, files=files, timeout=20)
+        # write to disk
+        seg_path = f'segmentImage_{colorImagePath.split('_')[1]}'
+        with open(seg_path, 'wb') as img:
+            img.write(response.content)
+    except Exception as e:
+        logging.error(f"Error on segmentation image upload route: {e}")
+
+    # TODO: update database field based on device id
+
+    client.close()
+
 
 # TODO - Do we want to return anything besides 200 or 404?
 async def file_upload(
