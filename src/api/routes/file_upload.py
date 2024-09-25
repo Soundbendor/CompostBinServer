@@ -1,17 +1,14 @@
+import json
 import logging
 import os
-import shutil
 from time import gmtime, strftime, time
 from typing import Annotated
 
-import cv2
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
-from PIL import Image
 
 from src.core import security
-from src.services.detection_model import (FoodWasteDetector, _center_crop,
-                                          _scale_image)
+from src.services.detection_model import FoodWasteDetector, _center_crop, _scale_image
 
 OUTPUT_DIRECTORY = "/data/"
 # WARN: BAD, AWFUL, AND TERRIBLE
@@ -30,13 +27,6 @@ model = FoodWasteDetector()
     "/upload_files",
     description="Upload our data files to the server",
 )
-
-# TODO: Write a simple client function that makes an HTTP call to HPC server
-# with colorImage provided
-# This function should probably include the device ID as well,
-# so that we can update the database record segmentImage field
-
-
 def seg_queue(deviceID: str, colorImagePath: str) -> None:
     client = httpx.Client()
     endpoint = "http://cn-m-2.hpc.engr.oregonstate.edu:34880/api/model/predict"
@@ -46,10 +36,15 @@ def seg_queue(deviceID: str, colorImagePath: str) -> None:
     try:
         # Response should contain binary data for segmented image
         response = client.post(endpoint, headers=headers, files=files, timeout=20)
-        # write to disk
-        seg_path = f'segmentImage_{colorImagePath.split('_')[1]}'
-        with open(seg_path, 'wb') as img:
+        timestamp = colorImagePath.split("_")[1]
+        seg_path = f"segmentImage_{timestamp}"
+        pred_path = f"labels_{timestamp}"
+        # Write image to disk
+        with open(seg_path, "wb") as img:
             img.write(response.content)
+        # Save detections and mask coefficients to file
+        with open(pred_path, "w") as file:
+            json.dump(response.headers["detections"], file)
     except Exception as e:
         logging.error(f"Error on segmentation image upload route: {e}")
 
@@ -115,36 +110,22 @@ async def file_upload(
             raise HTTPException(422, detail="Unprocessible - missing file")
             returnDict["status"] = False
 
+    seg_queue(deviceID, returnDict["colorImage"])
+
     # Overwrite image with scaled, cropped image
-    img = cv2.imread(f"{outputDIR}{returnDict['colorImage']}")
-    try:
-        img = _scale_image(_center_crop(img, 480, 480))
-        cv2.imwrite(f"{outputDIR}{returnDict['colorImage']}", img)
-    except AttributeError:
-        raise HTTPException(500, detail="Corrupt Image")
+    # TODO: offload this to HPC
+    # img = cv2.imread(f"{outputDIR}{returnDict['colorImage']}")
+    # try:
+    #     img = _scale_image(_center_crop(img, 480, 480))
+    #     cv2.imwrite(f"{outputDIR}{returnDict['colorImage']}", img)
+    # except AttributeError:
+    #     raise HTTPException(500, detail="Corrupt Image")
+    #
 
-    # Call CV on incoming image
-    results = model.predict(f"{outputDIR}{returnDict['colorImage']}")
-
-    # Save results image to data directory
-    results_name = strftime(
-        f"{outputDIR}segmentImage_%Y-%m-%d--%H-%M-%S.png", gmtime(currentTime)
-    )
-    results_txt_name = strftime(
-        f"{outputDIR}results_%Y-%m-%d--%H-%M-%S.txt", gmtime(currentTime)
-    )
-    try:
-        shutil.copy("runs/segment/predict/image0.jpg", results_name)
-        shutil.copy("runs/segment/predict/labels/image0.txt", results_txt_name)
-        os.remove("runs/segment/predict/labels/image0.txt")
-        os.remove("runs/segment/predict/image0.jpg")
-    except FileNotFoundError:
-        results_txt_name = "null.txt"
-        results_name = "null.png"
-
-    returnDict.update(
-        {"segmentImage": results_name, "segmentResults": results_txt_name}
-    )
+    # TODO: offload this to helper method
+    # returnDict.update(
+    #     {"segmentImage": results_name, "segmentResults": results_txt_name}
+    # )
 
     # Save labels and Masks objects to database
     #   how to serialize masks?
