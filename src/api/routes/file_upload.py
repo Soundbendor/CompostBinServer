@@ -130,6 +130,6 @@ async def file_upload(
     # Save labels and Masks objects to database
     #   how to serialize masks?
 
-    print(results)
+    #     print(results)
 
     return returnDict
