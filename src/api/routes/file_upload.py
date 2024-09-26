@@ -27,31 +27,6 @@ model = FoodWasteDetector()
     "/upload_files",
     description="Upload our data files to the server",
 )
-def seg_queue(deviceID: str, colorImagePath: str) -> None:
-    client = httpx.Client()
-    endpoint = "http://cn-m-2.hpc.engr.oregonstate.edu:34880/api/model/predict"
-    files = {"img": colorImagePath}
-    headers = {"token": API_KEY}
-    # TODO: Async process images, leave them in queue in case of exception
-    try:
-        # Response should contain binary data for segmented image
-        response = client.post(endpoint, headers=headers, files=files, timeout=20)
-        timestamp = colorImagePath.split("_")[1]
-        seg_path = f"segmentImage_{timestamp}"
-        pred_path = f"labels_{timestamp}"
-        # Write image to disk
-        with open(seg_path, "wb") as img:
-            img.write(response.content)
-        # Save detections and mask coefficients to file
-        with open(pred_path, "w") as file:
-            json.dump(response.headers["detections"], file)
-    except Exception as e:
-        logging.error(f"Error on segmentation image upload route: {e}")
-
-    # TODO: update database field based on device id
-
-    client.close()
-
 
 # TODO - Do we want to return anything besides 200 or 404?
 async def file_upload(
@@ -112,6 +87,7 @@ async def file_upload(
 
     seg_queue(deviceID, returnDict["colorImage"])
 
+    return returnDict
     # Overwrite image with scaled, cropped image
     # TODO: offload this to HPC
     # img = cv2.imread(f"{outputDIR}{returnDict['colorImage']}")
@@ -132,4 +108,28 @@ async def file_upload(
 
     #     print(results)
 
-    return returnDict
+
+def seg_queue(deviceID: str, colorImagePath: str) -> None:
+    client = httpx.Client()
+    endpoint = "http://cn-m-2.hpc.engr.oregonstate.edu:34880/api/model/predict"
+    files = {"img": colorImagePath}
+    headers = {"token": API_KEY}
+    # TODO: Async process images, leave them in queue in case of exception
+    try:
+        # Response should contain binary data for segmented image
+        response = client.post(endpoint, headers=headers, files=files, timeout=20)
+        timestamp = colorImagePath.split("_")[1]
+        seg_path = f"segmentImage_{timestamp}"
+        pred_path = f"labels_{timestamp}"
+        # Write image to disk
+        with open(seg_path, "wb") as img:
+            img.write(response.content)
+        # Save detections and mask coefficients to file
+        with open(pred_path, "w") as file:
+            json.dump(response.headers["detections"], file)
+    except Exception as e:
+        logging.error(f"Error on segmentation image upload route: {e}")
+
+    # TODO: update database field based on device id
+
+    client.close()
