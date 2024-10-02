@@ -52,6 +52,7 @@ services:
     secrets:
       - streamlitAPIKey
       - streamlitCreds
+      - deviceAliases
   
   nginx:
     build: nginx/
@@ -91,4 +92,6 @@ secrets:
     file: ./streamlit/creds.yaml
   sslKey:
     file: /etc/ssl/private/server.key
+  deviceAliases:
+    file: ./streamlit/deviceAliases.json
 

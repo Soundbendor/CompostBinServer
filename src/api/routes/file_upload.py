@@ -47,7 +47,8 @@ def seg_queue(deviceID: str, colorImagePath: str) -> None:
         # Response should contain binary data for segmented image
         response = client.post(endpoint, headers=headers, files=files, timeout=20)
         # write to disk
-        seg_path = f'segmentImage_{colorImagePath.split('_')[1]}'
+        splitImagePath = colorImagePath.split('_')[1]
+        seg_path = f'segmentImage_{splitImagePath}'
         with open(seg_path, 'wb') as img:
             img.write(response.content)
     except Exception as e:
