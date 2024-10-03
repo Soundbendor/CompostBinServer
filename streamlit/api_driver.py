@@ -80,7 +80,6 @@ class APIDriver:
         detection_indices = self.client.get(
             endpoint, headers=self.header, params=params
         )
-        logging.error(detection_indices)
         detection_indices = detection_indices.json()
         return detection_indices["detections"]
 
