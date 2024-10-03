@@ -1,5 +1,6 @@
 # WARN: Typechecking disable for this file because of upstream streamlit bugs
 # type: ignore
+import logging
 from typing import Union
 
 import pandas as pd
