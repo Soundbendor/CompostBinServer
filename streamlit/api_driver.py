@@ -1,11 +1,10 @@
 import io
+import json
 import logging
 import os
 import zipfile
-import json
-
 from datetime import datetime
-from typing import List, Dict
+from typing import Dict, List
 
 import httpx
 from dotenv import load_dotenv
@@ -24,14 +23,14 @@ class APIDriver:
     def _get_api_key(self) -> str:
         load_dotenv("/run/secrets/streamlitAPIKey")
         return str(os.getenv("API_KEY"))
-    
+
     def _get_alias_mappings(self) -> dict:
-        with open("/run/secrets/deviceAliases", 'r') as file:
+        with open("/run/secrets/deviceAliases", "r") as file:
             return json.load(file)
 
     def get_latest_detection(self, device_id: str) -> dict:
         return self.get_detection(device_id, 1)
-       
+
     def get_detection(self, device_id: str, page: int):
         img_info = self._get_image_info(device_id, page)["items"]
         if len(img_info) > 0:
@@ -43,22 +42,25 @@ class APIDriver:
             img_path = self._get_image(device_id, file_name)
             img_info["file_name"] = img_path
 
-            # Add date the image was taken into the info returned 
-            date = datetime.strptime(img_info["colorImage"].split("_")[1][:-4], "%Y-%m-%d--%H-%M-%S")
+            # Add date the image was taken into the info returned
+            date = datetime.strptime(
+                img_info["colorImage"].split("_")[1][:-4], "%Y-%m-%d--%H-%M-%S"
+            )
             img_info["date"] = str(date)
 
             return img_info
         return None
-    
 
     def get_device_list(self) -> Dict[str, str]:
         endpoint = f"{BASE_URL}/get_device_list"
 
-        # Don't tell the user about a timeout just try again 
+        # Don't tell the user about a timeout just try again
         device_ids = []
         for _ in range(3):
             try:
-                device_ids = self.client.get(endpoint, headers=self.header).json()["devices"]
+                device_ids = self.client.get(endpoint, headers=self.header).json()[
+                    "devices"
+                ]
                 break
             except httpx.ConnectTimeout:
                 pass
@@ -67,7 +69,7 @@ class APIDriver:
         deviceIdDict = {}
         for i, id in enumerate(device_ids):
             if id in self.deviceAlias:
-                deviceIdDict[f'{self.deviceAlias[id]} ({id})'] = id
+                deviceIdDict[f"{self.deviceAlias[id]} ({id})"] = id
             else:
                 deviceIdDict[id] = id
         return deviceIdDict
@@ -77,7 +79,9 @@ class APIDriver:
         params = {"device_id": device_id, "file_name": results_path}
         detection_indices = self.client.get(
             endpoint, headers=self.header, params=params
-        ).json()
+        )
+        logging.error(detection_indices)
+        detection_indices = detection_indices.json()
         return detection_indices["detections"]
 
     def _get_image_info(self, device_id: str, pageNumber: int = 1) -> dict:
