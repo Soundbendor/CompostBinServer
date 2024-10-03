@@ -1,6 +1,4 @@
-import pandas as pd
 from fastapi import APIRouter, Depends
-
 from src.core import security
 
 router = APIRouter()
@@ -16,6 +14,10 @@ def get_detections(
     authenticated: bool = Depends(security.validate_request),
 ):
     # path = f"data/{device_id}/{file_name}"
-    # Load text file as CSV
-    df = pd.read_csv(file_name, header=None, delimiter="\s+")
-    return {"status": True, "detections": list(df.iloc[:, 0])}
+    # Load text file , get the first number in each line
+    det_indices = []
+    with open(file_name, "r") as file:
+        while line := file.readline():
+            det_indices.append(line.split()[0])
+
+    return {"status": True, "detections": det_indices}
