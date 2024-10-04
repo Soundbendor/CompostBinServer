@@ -1,8 +1,10 @@
 import io
+import json
 import logging
 import os
 import zipfile
-from typing import List
+from datetime import datetime
+from typing import Dict, List
 
 import httpx
 from dotenv import load_dotenv
@@ -16,42 +18,78 @@ class APIDriver:
         self.client = httpx.Client()
         self.api_key = self._get_api_key()
         self.header = {"token": self.api_key}
+        self.deviceAlias = self._get_alias_mappings()
 
     def _get_api_key(self) -> str:
         load_dotenv("/run/secrets/streamlitAPIKey")
         return str(os.getenv("API_KEY"))
 
-    def get_latest_detection(self, device_id: str) -> dict:
-        img_info = self._get_image_info(device_id)["items"]
-        # Terrible monkeypatch
-        # If more than one image result returned, ensure we only get the first one
-        if isinstance(img_info, list):
-            img_info = img_info[0]
-        file_name = self._get_img_path(img_info)
-        img_path = self._get_image(device_id, file_name)
-        img_info["file_name"] = img_path
-        return img_info
+    def _get_alias_mappings(self) -> dict:
+        with open("/run/secrets/deviceAliases", "r") as file:
+            return json.load(file)
 
-    def get_device_list(self) -> List[str]:
+    def get_latest_detection(self, device_id: str) -> dict:
+        return self.get_detection(device_id, 1)
+
+    def get_detection(self, device_id: str, page: int):
+        img_info = self._get_image_info(device_id, page)["items"]
+        if len(img_info) > 0:
+            # Terrible monkeypatch
+            # If more than one image result returned, ensure we only get the first one
+            if isinstance(img_info, list):
+                img_info = img_info[0]
+            file_name = self._get_img_path(img_info)
+            img_path = self._get_image(device_id, file_name)
+            img_info["file_name"] = img_path
+
+            # Add date the image was taken into the info returned
+            date = datetime.strptime(
+                img_info["colorImage"].split("_")[1][:-4], "%Y-%m-%d--%H-%M-%S"
+            )
+            img_info["date"] = str(date)
+
+            return img_info
+        return None
+
+    def get_device_list(self) -> Dict[str, str]:
         endpoint = f"{BASE_URL}/get_device_list"
-        device_ids = self.client.get(endpoint, headers=self.header).json()["devices"]
-        return device_ids
+
+        # Don't tell the user about a timeout just try again
+        device_ids = []
+        for _ in range(3):
+            try:
+                device_ids = self.client.get(endpoint, headers=self.header).json()[
+                    "devices"
+                ]
+                break
+            except httpx.ConnectTimeout:
+                pass
+
+        # If an alias exists for a given device we want to update the displayed key to show the alias but still map to the actal
+        deviceIdDict = {}
+        for i, id in enumerate(device_ids):
+            if id in self.deviceAlias:
+                deviceIdDict[f"{self.deviceAlias[id]} ({id})"] = id
+            else:
+                deviceIdDict[id] = id
+        return deviceIdDict
 
     def get_detections(self, device_id: str, results_path: str) -> List[str]:
         endpoint = f"{BASE_URL}/get_detections"
         params = {"device_id": device_id, "file_name": results_path}
         detection_indices = self.client.get(
             endpoint, headers=self.header, params=params
-        ).json()
+        )
+        detection_indices = detection_indices.json()
         return detection_indices["detections"]
 
-    def _get_image_info(self, device_id: str) -> dict:
+    def _get_image_info(self, device_id: str, pageNumber: int = 1) -> dict:
         endpoint = f"{BASE_URL}/get_image_info"
         params = {
             "deviceID": device_id,
             "after_date": "2023-01-01",
             "after_time": "00:00:00",
-            "page": 1,
+            "page": pageNumber,
             "size": 1,
         }
         try:
