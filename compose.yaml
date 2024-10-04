@@ -7,18 +7,18 @@ services:
     networks:
       - mongoNetwork
     volumes:
-      - /srv/backups:/data/backups:Z
+      - /srv/binsight/dev_backups:/data/backups:Z
     secrets:
       - mongoUsername
       - mongoPassword
 
   mongodb:
     build: ./docker/mongo_db/
-    container_name: mongodb
+    container_name: mongodb_dev
     networks:
       - mongoNetwork
     volumes:
-      - /srv/db:/data/db:Z
+      - /srv/binsight/dev_db:/data/db:Z
     secrets:
       - mongoConfig
       - mongoUsername
@@ -29,7 +29,7 @@ services:
   fastapi:
     build: .
     ports:
-      - "30080:80"
+      - "30082:80"
     networks:
       - mongoNetwork
     secrets:
@@ -37,7 +37,7 @@ services:
       - mongoUsername
       - mongoPassword
     volumes:
-      - /srv/data:/data
+      - /srv/binsight/dev_data:/data
 
   streamlit:
     build: streamlit/
@@ -57,7 +57,7 @@ services:
   nginx:
     build: nginx/
     ports:
-      - "30081:443"
+      - "30083:443"
     networks:
       - mongoNetwork
     depends_on:

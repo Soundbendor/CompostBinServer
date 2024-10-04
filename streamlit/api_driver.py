@@ -10,7 +10,7 @@ import httpx
 from dotenv import load_dotenv
 from httpx import HTTPError
 
-BASE_URL = "http://sb-binsight.dri.oregonstate.edu:30080/api"
+BASE_URL = "http://sb-binsight.dri.oregonstate.edu:30082/api"
 
 
 class APIDriver:
