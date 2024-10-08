@@ -111,7 +111,7 @@ async def file_upload(
 
 def seg_queue(deviceID: str, colorImagePath: str) -> None:
     client = httpx.Client()
-    endpoint = "http://cn-m-2.hpc.engr.oregonstate.edu:34880/api/model/predict"
+    endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
     files = {"img": colorImagePath}
     headers = {"token": API_KEY}
     # TODO: Async process images, leave them in queue in case of exception
