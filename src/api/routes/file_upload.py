@@ -108,28 +108,28 @@ async def file_upload(
 
     #     print(results)
 
+    # WARN: Needless i/o call here
 
-def seg_queue(deviceID: str, colorImagePath: str, colorImageFile) -> None:
-    client = httpx.Client()
+
+def seg_queue(deviceID: str, colorImagePath: str) -> None:
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
-    files = {"img": colorImageFile}
+    files = {"img": open(colorImagePath, "rb")}
     headers = {"token": API_KEY}
     # TODO: Async process images, leave them in queue in case of exception
-    try:
-        # Response should contain binary data for segmented image
-        response = client.post(endpoint, headers=headers, files=files, timeout=20)
-        timestamp = colorImagePath.split("_")[1]
-        seg_path = f"segmentImage_{timestamp}"
-        pred_path = f"labels_{timestamp}"
-        # Write image to disk
-        with open(seg_path, "wb") as img:
-            img.write(response.content)
-        # Save detections and mask coefficients to file
-        with open(pred_path, "w") as file:
-            json.dump(response.headers["detections"], file)
-    except Exception as e:
-        logging.error(f"Error on segmentation image upload route: {e}")
+    with httpx.Client() as client:
+        try:
+            # Response should contain binary data for segmented image
+            response = client.post(endpoint, headers=headers, files=files, timeout=20)
+            timestamp = colorImagePath.split("_")[1]
+            seg_path = f"segmentImage_{timestamp}"
+            pred_path = f"labels_{timestamp}"
+            # Write image to disk
+            with open(seg_path, "wb") as img:
+                img.write(response.content)
+            # Save detections and mask coefficients to file
+            with open(pred_path, "w") as file:
+                json.dump(response.headers["detections"], file)
+        except Exception as e:
+            logging.error(f"Error on segmentation image upload route: {e}")
 
     # TODO: update database field based on device id
-
-    client.close()
