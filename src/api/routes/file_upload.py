@@ -8,6 +8,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 
 from src.core import security
+from src.core.database.db_driver import MongoDriver
 from src.services.detection_model import FoodWasteDetector, _center_crop, _scale_image
 
 OUTPUT_DIRECTORY = "/data/"
@@ -16,6 +17,7 @@ OUTPUT_DIRECTORY = "/data/"
 API_KEY = "3caa2383-35e5-4e88-a20e-b8d31b418955"
 
 router = APIRouter()
+db = MongoDriver()
 # WARN: This is a nightmare!
 # We are reconstructing the model every time an image is uploaded.
 # This is very bad. We will move away from including CV inference
@@ -129,6 +131,10 @@ def seg_queue(deviceID: str, colorImagePath: str, outputDIR: str) -> None:
             # Save detections and mask coefficients to file
             with open(pred_path, "w") as file:
                 json.dump(response.headers["detections"], file)
+            # Update database record
+            # TODO: Send seg results with this
+            db.add_seg(deviceID, colorImagePath)
+
         except Exception as e:
             logging.error(f"Error on segmentation image upload route: {e}")
 
