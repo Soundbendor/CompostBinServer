@@ -133,7 +133,8 @@ def seg_queue(deviceID: str, colorImagePath: str, outputDIR: str) -> None:
                 json.dump(response.headers["detections"], file)
             # Update database record
             # TODO: Send seg results with this
-            db.add_seg(deviceID, colorImagePath)
+            if not db.add_seg(deviceID, colorImagePath):
+                logging.error("Error with add_seg function")
 
         except Exception as e:
             logging.error(f"Error on segmentation image upload route: {e}")
