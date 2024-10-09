@@ -98,9 +98,13 @@ class MongoDriver:
         try:
             seg_img_name = "segmentImage_" + image_name.split("_")[1]
             # TODO: Add segmentResults
-            return self.scan_db["compost_entries"].update_one(
-                {"deviceID": device_id, "colorImage": image_name},
-                {"$set": {"segmentImage": seg_img_name}},
+            return (
+                self.scan_db["compost_entries"]
+                .update_one(
+                    {"deviceID": device_id, "colorImage": image_name},
+                    {"$set": {"segmentImage": seg_img_name}},
+                )
+                .acknowledged
             )
         except OperationFailure as e:
             logging.error(f"Error on record update: {e}")
