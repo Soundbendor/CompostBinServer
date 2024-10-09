@@ -102,5 +102,6 @@ class MongoDriver:
                 {"deviceID": device_id, "colorImage": image_name},
                 {"$set": {"segmentImage": seg_img_name}},
             )
-        except OperationFailure:
+        except OperationFailure as e:
+            logging.error(f"Error on record update: {e}")
             return False
