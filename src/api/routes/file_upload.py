@@ -118,13 +118,14 @@ def seg_queue(deviceID: str, colorImagePath: str, outputDIR: str) -> None:
     files = {"img": open(f"{outputDIR}{colorImagePath}", "rb")}
     headers = {"token": API_KEY}
     # TODO: Async process images, leave them in queue in case of exception
+    # TODO: Write segmented image file to disk
     with httpx.Client() as client:
         try:
             # Response should contain binary data for segmented image
             response = client.post(endpoint, headers=headers, files=files, timeout=20)
             timestamp = colorImagePath.split("_")[1]
-            seg_path = f"segmentImage_{timestamp}"
-            pred_path = f"labels_{timestamp}"
+            seg_path = f"{outputDIR}segmentImage_{timestamp}"
+            pred_path = f"{outputDIR}labels_{timestamp}"
             # Write image to disk
             with open(seg_path, "wb") as img:
                 img.write(response.content)
