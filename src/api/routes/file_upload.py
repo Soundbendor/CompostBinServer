@@ -85,7 +85,7 @@ async def file_upload(
             raise HTTPException(422, detail="Unprocessible - missing file")
             returnDict["status"] = False
 
-    seg_queue(deviceID, returnDict["colorImage"])
+    seg_queue(deviceID, returnDict["colorImage"], outputDIR)
 
     return returnDict
     # Overwrite image with scaled, cropped image
@@ -111,9 +111,9 @@ async def file_upload(
     # WARN: Needless i/o call here
 
 
-def seg_queue(deviceID: str, colorImagePath: str) -> None:
+def seg_queue(deviceID: str, colorImagePath: str, outputDIR: str) -> None:
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
-    files = {"img": open(colorImagePath, "rb")}
+    files = {"img": open(f"{outputDIR}{colorImagePath}", "rb")}
     headers = {"token": API_KEY}
     # TODO: Async process images, leave them in queue in case of exception
     with httpx.Client() as client:
