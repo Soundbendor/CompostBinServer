@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from typing import List, Union
 
@@ -37,7 +38,8 @@ class MongoDriver:
                 }
             )
             return self.scan_db["compost_entries"].insert_one(s).acknowledged
-        except OperationFailure:
+        except OperationFailure as e:
+            logging.error(f"Database Error: {e}")
             return False
 
     # TODO: Should this be updating the "annotated" bool as well?
