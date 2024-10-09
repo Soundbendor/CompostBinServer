@@ -85,7 +85,7 @@ async def file_upload(
             raise HTTPException(422, detail="Unprocessible - missing file")
             returnDict["status"] = False
 
-    seg_queue(deviceID, returnDict["colorImage"], colorImageFile)
+    seg_queue(deviceID, returnDict["colorImage"])
 
     return returnDict
     # Overwrite image with scaled, cropped image
