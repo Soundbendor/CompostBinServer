@@ -1,7 +1,7 @@
 from typing import Annotated, List
 
 import aiofiles
-from fastapi import APIRouter, Body, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Body, Depends, File, HTTPException, UploadFile
 
 from src.core import security
 from src.core.database.db_driver import MongoDriver
@@ -18,7 +18,7 @@ OUTPUT_DIRECTORY = "/data/"
 )
 async def compost_scan(
     data: Annotated[CompostScan, Body()],
-    files: List[UploadFile],
+    files: Annotated[List[UploadFile], File()],
     authenticated: bool = Depends(security.validate_request),
 ):
     # Write all files to disk
