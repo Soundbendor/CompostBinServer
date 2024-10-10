@@ -42,16 +42,11 @@ async def compost_scan(
     # INFO: Temporairly, we need to run the database insert before
     # the image segmenation to ensure the database entry exists
     db_response = db.insert_scan(data)
-    seg_queue(
-        data["deviceID"], data["colorImage"], f"{OUTPUT_DIRECTORY}{data['deviceID']}"
-    )
+    seg_queue(data.deviceID, data.colorImage, save_dir)
     # Write pydantic model to database
     if db_response:
         return {"status": True, "databaseInsert": True}
     raise HTTPException(status_code=500, detail="Failed to add database record")
-
-    # TODO: Validate image sizing
-    # TODO: Implement image segmentation
 
 
 def seg_queue(device_id: str, img_name: str, output_dir: str) -> None:
