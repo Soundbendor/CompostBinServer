@@ -1,4 +1,7 @@
+import logging
+
 from fastapi import FastAPI
+from fastapi.logger import logger
 from fastapi_pagination import add_pagination
 
 from src.api.router import api_router
@@ -16,5 +19,6 @@ def get_app() -> FastAPI:
     return fast_app
 
 
+logger.setLevel(logging.DEBUG)
 app = get_app()
 add_pagination(app)
