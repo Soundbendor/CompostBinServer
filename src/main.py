@@ -1,4 +1,5 @@
 import logging
+import os
 
 from fastapi import FastAPI
 from fastapi.logger import logger
@@ -19,17 +20,9 @@ def get_app() -> FastAPI:
     return fast_app
 
 
-gunicorn_error_logger = logging.getLogger("gunicorn.error")
-gunicorn_logger = logging.getLogger("gunicorn")
-uvicorn_access_logger = logging.getLogger("uvicorn.access")
-uvicorn_access_logger.handlers = gunicorn_error_logger.handlers
-
-logger.handlers = gunicorn_error_logger.handlers
-
-if __name__ != "__main__":
-    logger.setLevel(gunicorn_logger.level)
-else:
-    logger.setLevel(logging.DEBUG)
+# https://github.com/tiangolo/fastapi/issues/2019
+LOG_FORMAT2 = "[%(asctime)s %(process)d:%(threadName)s] %(name)s - %(levelname)s - %(message)s | %(filename)s:%(lineno)d"
+logging.basicConfig(level=logging.INFO, format=LOG_FORMAT2)
 
 app = get_app()
 add_pagination(app)
