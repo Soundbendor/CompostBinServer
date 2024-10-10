@@ -1,7 +1,7 @@
 from typing import Annotated, List
 
 import aiofiles
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Body, Depends, HTTPException, UploadFile
 
 from src.core import security
 from src.core.database.db_driver import MongoDriver
@@ -17,7 +17,7 @@ OUTPUT_DIRECTORY = "/data/"
     description="Update database with sensor scan from compost bin",
 )
 async def compost_scan(
-    data: Annotated[CompostScan, Form()],
+    data: Annotated[CompostScan, Body()],
     files: List[UploadFile],
     authenticated: bool = Depends(security.validate_request),
 ):

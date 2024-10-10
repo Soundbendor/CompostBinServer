@@ -1,8 +1,4 @@
-import logging
-import os
-
 from fastapi import FastAPI
-from fastapi.logger import logger
 from fastapi_pagination import add_pagination
 
 from src.api.router import api_router
@@ -19,10 +15,6 @@ def get_app() -> FastAPI:
 
     return fast_app
 
-
-# https://github.com/tiangolo/fastapi/issues/2019
-LOG_FORMAT2 = "[%(asctime)s %(process)d:%(threadName)s] %(name)s - %(levelname)s - %(message)s | %(filename)s:%(lineno)d"
-logging.basicConfig(level=logging.INFO, format=LOG_FORMAT2)
 
 app = get_app()
 add_pagination(app)

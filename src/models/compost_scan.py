@@ -1,6 +1,7 @@
+import json
 from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 
 class CompostScan(BaseModel):
@@ -22,3 +23,10 @@ class CompostScan(BaseModel):
     transcription: str
     userTrigger: bool
     deviceID: Annotated[str, "rPi Serial Number"]
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_to_json(cls, value):
+        if isinstance(value, str):
+            return cls(**json.loads(value))
+        return value
