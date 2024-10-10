@@ -1,6 +1,9 @@
+import json
+import logging
 from typing import Annotated, List
 
 import aiofiles
+import httpx
 from fastapi import APIRouter, Body, Depends, File, HTTPException, UploadFile
 
 from src.core import security
@@ -37,4 +40,34 @@ async def compost_scan(
         return {"status": True, "databaseInsert": True}
     raise HTTPException(status_code=500, detail="Failed to add database record")
 
+    # TODO: Validate image sizing
     # TODO: Implement image segmentation
+
+
+def seg_queue(deviceID: str, colorImagePath: str, outputDIR: str) -> None:
+    endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
+    files = {"img": open(f"{outputDIR}{colorImagePath}", "rb")}
+    # TODO: Fix API key here!
+    headers = {"token": API_KEY}
+    # TODO: Async process images, leave them in queue in case of exception
+    # TODO: Write segmented image file to disk
+    with httpx.Client() as client:
+        try:
+            # Response should contain binary data for segmented image
+            response = client.post(endpoint, headers=headers, files=files, timeout=20)
+            timestamp = colorImagePath.split("_")[1]
+            seg_path = f"{outputDIR}segmentImage_{timestamp}"
+            pred_path = f"{outputDIR}labels_{timestamp}"
+            # Write image to disk
+            with open(seg_path, "wb") as img:
+                img.write(response.content)
+            # Save detections and mask coefficients to file
+            with open(pred_path, "w") as file:
+                json.dump(response.headers["detections"], file)
+            # Update database record
+            # TODO: Send seg results with this
+            if not db.add_seg(deviceID, colorImagePath):
+                logging.error("Error with add_seg function")
+
+        except Exception as e:
+            logging.error(f"Error on segmentation image upload route: {e}")
