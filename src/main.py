@@ -19,9 +19,17 @@ def get_app() -> FastAPI:
     return fast_app
 
 
-gunicorn_logger = logging.getLogger("gunicorn.error")
-logger.handlers = gunicorn_logger.handlers
-logger.setLevel(gunicorn_logger.level)
+gunicorn_error_logger = logging.getLogger("gunicorn.error")
+gunicorn_logger = logging.getLogger("gunicorn")
+uvicorn_access_logger = logging.getLogger("uvicorn.access")
+uvicorn_access_logger.handlers = gunicorn_error_logger.handlers
+
+logger.handlers = gunicorn_error_logger.handlers
+
+if __name__ != "__main__":
+    logger.setLevel(gunicorn_logger.level)
+else:
+    logger.setLevel(logging.DEBUG)
 
 app = get_app()
 add_pagination(app)
