@@ -55,10 +55,10 @@ def seg_queue(device_id: str, img_name: str, output_dir: str) -> None:
     headers = {"token": API_KEY}
     # TODO: Async process images, leave them in queue in case of exception
     # TODO: Write segmented image file to disk
-    with httpx.Client() as client:
+    with httpx.Client(headers=headers, timeout=20) as client:
         try:
             # Response should contain binary data for segmented image
-            response = client.post(endpoint, headers=headers, files=files, timeout=20)
+            response = client.post(endpoint, files=files)
             timestamp = img_name.split("_")[1]
             seg_path = f"{output_dir}segmentImage_{timestamp}"
             pred_path = f"{output_dir}labels_{timestamp}"
@@ -70,8 +70,7 @@ def seg_queue(device_id: str, img_name: str, output_dir: str) -> None:
             with open(pred_path, "w") as file:
                 json.dump(response.headers["detections"], file)
             # Update database record
-            # TODO: Send seg results with this
-            if not db.add_seg(device_id, img_name):
+            if not db.add_seg(device_id, img_name, pred_path):
                 logging.error("Error with add_seg function")
 
         except Exception as e:

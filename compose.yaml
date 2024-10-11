@@ -6,19 +6,14 @@ services:
     build: ./docker/mongo_backup/
     networks:
       - mongoNetwork
-    volumes:
-      - /srv/backups:/data/backups:Z
     secrets:
       - mongoUsername
       - mongoPassword
 
   mongodb:
     build: ./docker/mongo_db/
-    container_name: mongodb
     networks:
       - mongoNetwork
-    volumes:
-      - /srv/db:/data/db:Z
     secrets:
       - mongoConfig
       - mongoUsername
@@ -28,16 +23,12 @@ services:
   # Build our local container connect it to the mongo bridge network and expose port 80 so we can access the API
   fastapi:
     build: .
-    ports:
-      - "30080:80"
     networks:
       - mongoNetwork
     secrets:
       - fastAPIConfig
       - mongoUsername
       - mongoPassword
-    volumes:
-      - /srv/data:/data
 
   streamlit:
     build: streamlit/
@@ -55,8 +46,6 @@ services:
   
   nginx:
     build: nginx/
-    ports:
-      - "30081:443"
     networks:
       - mongoNetwork
     depends_on:
@@ -70,10 +59,6 @@ networks:
     driver: bridge
     ipam:
       driver: default
-      config:
-        -
-          subnet: 172.18.0.0/16
-          gateway: 172.18.0.1
 
 # Read mong.conf and the fastAPI .env file in as secrets
 secrets:

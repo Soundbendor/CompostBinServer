@@ -94,15 +94,20 @@ class MongoDriver:
         except OperationFailure:
             return False
 
-    def add_seg(self, device_id: str, image_name: str) -> bool:
+    def add_seg(self, device_id: str, image_name: str, preds_name: str) -> bool:
         try:
             seg_img_name = "segmentImage_" + image_name.split("_")[1]
-            # TODO: Add segmentResults
+            seg_results_name = "labels_" + preds_name.split("_")[1]
             return (
                 self.scan_db["compost_entries"]
                 .update_one(
                     {"deviceID": device_id, "colorImage": image_name},
-                    {"$set": {"segmentImage": seg_img_name}},
+                    {
+                        "$set": {
+                            "segmentImage": seg_img_name,
+                            "segmentResults": seg_results_name,
+                        }
+                    },
                 )
                 .acknowledged
             )
