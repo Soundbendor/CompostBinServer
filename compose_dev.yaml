@@ -18,10 +18,15 @@ services:
     ports:
       - "30083:443"
 
+  streamlit:
+    environment:
+      - DEVMODE=1
+
 networks:
   mongoNetwork:
-    config:
-      - 
-        subnet: 172.19.0.0/16
-        gateway: 172.19.0.1
+    ipam:
+      config:
+        - 
+          subnet: 172.19.0.0/16
+          gateway: 172.19.0.1
 
