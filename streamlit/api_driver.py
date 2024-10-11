@@ -8,7 +8,12 @@ import httpx
 from dotenv import load_dotenv
 from httpx import HTTPError
 
-BASE_URL = "http://fastapi/api"
+devmode = os.getenv("DEVMODE")
+
+if devmode:
+    BASE_URL = "http://fastapi/api"
+else:
+    BASE_URL = "http://sb-binsight.dri.oregonstate.edu:30080/api"
 
 
 class APIDriver:
