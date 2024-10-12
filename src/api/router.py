@@ -4,7 +4,6 @@ from src.api.routes import (
     check_for_updates,
     compost_scan,
     detect_update,
-    file_upload,
     get_detections,
     get_device_list,
     get_image_info,
@@ -20,7 +19,6 @@ api_router.include_router(heartbeat.router, tags=["health"], prefix="/health")
 api_router.include_router(secure_heartbeat.router, tags=["health"], prefix="/health")
 api_router.include_router(compost_scan.router, tags=["compost_scan"])
 api_router.include_router(get_detections.router, tags=["get_detections"])
-api_router.include_router(file_upload.router, tags=["file_upload"])
 api_router.include_router(get_image_info.router, tags=["get_image_info"])
 api_router.include_router(get_images.router, tags=["get_images"])
 api_router.include_router(update_annotation.router, tags=["update_annotation"])
