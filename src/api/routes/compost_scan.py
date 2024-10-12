@@ -53,7 +53,7 @@ async def compost_scan(
 
 def segment_image(device_id: str, img_name: str, output_dir: str) -> None:
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
-    files = {"img": open(f"{output_dir}{img_name}", "rb")}
+    files = {"img": open(f"{output_dir}/{img_name}", "rb")}
     headers = {"token": API_KEY}
     # TODO: Async process images, leave them in queue in case of exception
     # TODO: Write segmented image file to disk
