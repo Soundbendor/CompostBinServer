@@ -32,10 +32,14 @@ async def compost_scan(
     # Write incoming image/audio files to disk
     save_dir = f"{OUTPUT_DIRECTORY}{data.deviceID}"
     # Assume on database side filename is configured with timestamp
+
+    # INFO: We have to write the files sequentially such that we can guarantee
+    # the color image file exists before running the segment_image job
+
     for file in files:
-        async with aiofiles.open(f"{save_dir}/{file.filename}", "wb") as out_file:
-            while content := await file.read():
-                await out_file.write(content)
+        with open(f"{save_dir}/{file.filename}", "wb") as out_file:
+            while content := file.read():
+                out_file.write(content)
 
     # INFO: Temporairly, we need to run the database insert before
     # the image segmenation to ensure the database entry exists
