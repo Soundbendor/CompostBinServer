@@ -28,10 +28,8 @@ async def compost_scan(
     files: Annotated[List[UploadFile], File()],
     authenticated: bool = Depends(security.validate_request),
 ):
-    # Write all files to disk
-    # Update database record
-    # Async send HTTP request to HPC
 
+    # Write incoming image/audio files to disk
     save_dir = f"{OUTPUT_DIRECTORY}{data.deviceID}"
     # Assume on database side filename is configured with timestamp
     for file in files:
@@ -41,15 +39,19 @@ async def compost_scan(
 
     # INFO: Temporairly, we need to run the database insert before
     # the image segmenation to ensure the database entry exists
+
+    # Insert record to database
     db_response = db.insert_scan(data)
-    seg_queue(data.deviceID, data.colorImage, save_dir)
-    # Write pydantic model to database
+
+    # Dispatch image to HPC for inference
+    # TODO: make this an async call
+    segment_image(data.deviceID, data.colorImage, save_dir)
     if db_response:
         return {"status": True, "databaseInsert": True}
     raise HTTPException(status_code=500, detail="Failed to add database record")
 
 
-def seg_queue(device_id: str, img_name: str, output_dir: str) -> None:
+def segment_image(device_id: str, img_name: str, output_dir: str) -> None:
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
     files = {"img": open(f"{output_dir}{img_name}", "rb")}
     headers = {"token": API_KEY}
