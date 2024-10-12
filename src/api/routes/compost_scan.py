@@ -38,8 +38,9 @@ async def compost_scan(
 
     for file in files:
         with open(f"{save_dir}/{file.filename}", "wb") as out_file:
-            while content := file.read():
-                out_file.write(content)
+            out_file.write(file.read())
+            # while content := file.read():
+            #     out_file.write(content)
 
     # INFO: Temporairly, we need to run the database insert before
     # the image segmenation to ensure the database entry exists
