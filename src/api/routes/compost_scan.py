@@ -24,7 +24,7 @@ OUTPUT_DIRECTORY = "/data/"
     description="Update database with sensor scan from compost bin",
 )
 async def compost_scan(
-    files: List[Annotated[UploadFile, File()]]],
+    files: List[Annotated[UploadFile, File()]],
     data: Annotated[CompostScan, Form()],
     authenticated: bool = Depends(security.validate_request),
 ):
