@@ -31,7 +31,7 @@ async def compost_scan(
 ):
 
     # Write incoming image/audio files to disk
-    save_dir = f"{OUTPUT_DIRECTORY}{data.deviceID}"
+    save_dir = f"{OUTPUT_DIRECTORY}/{data.deviceID}"
     # Assume on database side filename is configured with timestamp
 
     logging.error(files)
