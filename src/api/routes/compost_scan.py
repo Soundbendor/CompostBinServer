@@ -68,9 +68,9 @@ def segment_image(device_id: str, img_name: str, output_dir: str) -> None:
         try:
             # Response should contain binary data for segmented image
             response = client.post(endpoint, files=files)
-            timestamp = img_name.split("_")[1]
-            seg_path = f"{output_dir}/segmentImage_{timestamp}"
-            pred_path = f"{output_dir}/labels_{timestamp}"
+            timestamp = os.path.splitext(img_name.split("_")[1])
+            seg_path = f"{output_dir}/segmentImage_{timestamp}.jpg"
+            pred_path = f"{output_dir}/labels_{timestamp}.txt"
             # Write image to disk
             # TODO: these should be async writes as well
             with open(seg_path, "wb") as img:
