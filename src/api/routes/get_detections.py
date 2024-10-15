@@ -1,3 +1,5 @@
+import json
+
 import pandas as pd
 from fastapi import APIRouter, Depends
 
@@ -16,6 +18,8 @@ def get_detections(
     authenticated: bool = Depends(security.validate_request),
 ):
     path = f"/data/{device_id}/{file_name}"
-    # Load text file as CSV
-    df = pd.read_csv(path, header=None, delimiter="\s+")
-    return {"status": True, "detections": list(df.iloc[:, 0])}
+    # Load JSON file
+    with open(path) as f:
+        data = json.load(f)
+        dets = [x["class"] for x in data.items()]
+    return {"status": True, "detections": dets}
