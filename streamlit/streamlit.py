@@ -78,8 +78,8 @@ class StreamlitPage:
                         latest_detect["deviceID"], latest_detect["segmentResults"]
                     )
                     st.write("### Detections:")
-                    for det in detections:
-                        st.write(det)
+                    for det, conf in detections:
+                        st.write(f"{det}: {conf}")
 
 
 def main():
