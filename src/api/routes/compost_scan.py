@@ -78,7 +78,7 @@ def segment_image(device_id: str, img_name: str, output_dir: str) -> None:
             # Save detections and mask coefficients to file
             with open(pred_path, "w") as file:
                 # dump UTF-8 encoded json file
-                json.dump(response.headers["detections"], file, ensure_ascii=False)
+                json.dumps(response.headers["detections"], file, ensure_ascii=False)
             # Update database record
             if not db.add_seg(device_id, img_name, pred_path):
                 logging.error("Error with add_seg function")
