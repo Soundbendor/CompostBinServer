@@ -79,7 +79,7 @@ class StreamlitPage:
                     )
                     st.write("### Detections:")
                     for det, conf in detections:
-                        st.write(f"{det}: {conf,.2f}")
+                        st.write(f"{det}: {conf:,.2f}")
 
 
 def main():
