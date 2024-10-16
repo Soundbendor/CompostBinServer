@@ -25,6 +25,7 @@ def get_detections(
         logging.error(data)
         try:
             dets = [x["class"] for x in data.items()]
-        except AttributeError:
+        except AttributeError as e:
+            logging.error(e)
             dets = []
     return {"status": True, "detections": dets}
