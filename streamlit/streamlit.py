@@ -5,11 +5,11 @@ from typing import Union
 import pandas as pd
 import streamlit_authenticator as stauth
 import yaml
+from api_driver import APIDriver
 from streamlit_autorefresh import st_autorefresh
 from yaml.loader import SafeLoader
 
 import streamlit as st
-from api_driver import APIDriver
 
 PREVIEW_RESULTS_LIMIT = 15
 
@@ -74,12 +74,12 @@ class StreamlitPage:
                 st.write(f"tVOC: {latest_detect['tvoc']:.2f}")
                 st.write(f"Transcription: {latest_detect['transcription']}")
                 if latest_detect["segmentResults"] != "null.txt":
-                    detection_indices = self.api.get_detections(
+                    detections = self.api.get_detections(
                         latest_detect["deviceID"], latest_detect["segmentResults"]
                     )
                     st.write("### Detections:")
-                    for det in detection_indices:
-                        st.write(df.iloc[int(det)]["Food Item"])
+                    for det in detections:
+                        st.write(det)
 
 
 def main():
