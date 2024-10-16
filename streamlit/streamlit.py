@@ -2,7 +2,6 @@
 # type: ignore
 from typing import Union
 
-import pandas as pd
 import streamlit_authenticator as stauth
 import yaml
 from api_driver import APIDriver
@@ -47,15 +46,11 @@ class StreamlitPage:
         else:
             st.warning("Please enter your username and password.")
 
-    # INFO: We want to avoid calling this until the user logs in to prevent data exfiltration attacks
-    def read_class_map(self) -> pd.DataFrame:
-        return pd.read_csv("food_waste_map.csv", index_col=0, encoding="latin1")
-
     def select_device(self) -> str:
         device_ids = self.api.get_device_list()
         return st.selectbox("Device ID", device_ids)
 
-    def latest_detection(self, df: pd.DataFrame, device_id: str) -> None:
+    def latest_detection(self, device_id: str) -> None:
         # TODO: If the number of results for this given device ID is 0, do something to handle it.
         latest_detect = self.api.get_latest_detection(device_id)
         if latest_detect:
@@ -87,10 +82,9 @@ def main():
     page = StreamlitPage()
     auth = page.run_auth_workflow()
     if auth:
-        df = page.read_class_map()
         device_id = page.select_device()
         if device_id:
-            page.latest_detection(df, device_id)
+            page.latest_detection(device_id)
 
 
 if __name__ == "__main__":
