@@ -21,5 +21,8 @@ def get_detections(
     # Load JSON file
     with open(path) as f:
         data = json.load(f)
-        dets = [x["class"] for x in data.items()]
+        try:
+            dets = [x["class"] for x in data.items()]
+        except AttributeError:
+            dets = []
     return {"status": True, "detections": dets}
