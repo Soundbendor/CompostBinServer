@@ -70,14 +70,15 @@ def segment_image(device_id: str, img_name: str, output_dir: str) -> None:
             response = client.post(endpoint, files=files)
             timestamp = os.path.splitext(img_name.split("_")[1])[0]
             seg_path = f"{output_dir}/segmentImage_{timestamp}.jpg"
-            pred_path = f"{output_dir}/labels_{timestamp}.txt"
+            pred_path = f"{output_dir}/labels_{timestamp}.json"
             # Write image to disk
             # TODO: these should be async writes as well
             with open(seg_path, "wb") as img:
                 img.write(response.content)
             # Save detections and mask coefficients to file
             with open(pred_path, "w") as file:
-                json.dump(response.headers["detections"], file)
+                # dump UTF-8 encoded json file
+                json.dump(response.headers["detections"], file, ensure_ascii=False)
             # Update database record
             if not db.add_seg(device_id, img_name, pred_path):
                 logging.error("Error with add_seg function")

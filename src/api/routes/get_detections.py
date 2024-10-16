@@ -1,4 +1,5 @@
 import json
+import logging
 
 import pandas as pd
 from fastapi import APIRouter, Depends
@@ -21,6 +22,7 @@ def get_detections(
     # Load JSON file
     with open(path) as f:
         data = dict(json.load(f))
+        logging.error(data)
         try:
             dets = [x["class"] for x in data.items()]
         except AttributeError:
