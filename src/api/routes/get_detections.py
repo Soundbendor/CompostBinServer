@@ -20,7 +20,7 @@ def get_detections(
     path = f"/data/{device_id}/{file_name}"
     # Load JSON file
     with open(path) as f:
-        data = json.load(f)
+        data = dict(json.load(f))
         try:
             dets = [x["class"] for x in data.items()]
         except AttributeError:
