@@ -24,7 +24,7 @@ def get_detections(
         data = json.loads(json.load(f))
         logging.error(data)
         try:
-            dets = [x["class"] for x in data.items()]
+            dets = [x["class"] for k, x in data.items()]
         except AttributeError as e:
             logging.error(e)
             dets = []
