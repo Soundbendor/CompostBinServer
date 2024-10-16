@@ -23,7 +23,7 @@ def get_detections(
     with open(path) as f:
         data = json.loads(json.load(f))
         try:
-            dets = data.keys()
+            dets = list(data.keys())
             # dets = [x["class"] for k, x in data.items()]
         except AttributeError as e:
             dets = []
