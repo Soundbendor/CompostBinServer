@@ -21,7 +21,7 @@ def get_detections(
     path = f"/data/{device_id}/{file_name}"
     # Load JSON file
     with open(path) as f:
-        data = json.load(f)
+        data = json.loads(json.load(f))
         logging.error(data)
         try:
             dets = [x["class"] for x in data.items()]
