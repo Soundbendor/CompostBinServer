@@ -10,6 +10,7 @@ from src.api.routes import (
     get_images,
     heartbeat,
     secure_heartbeat,
+    segment_queue,
     update_annotation,
     upload_logs,
 )
@@ -26,3 +27,4 @@ api_router.include_router(upload_logs.router, tags=["diagnostics"])
 api_router.include_router(detect_update.router, tags=["diagnostics"])
 api_router.include_router(check_for_updates.router, tags=["diagnostics"])
 api_router.include_router(get_device_list.router, tags=["get_device_list"])
+api_router.include_router(segment_queue.router, tags=["segment_queue"])

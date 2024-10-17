@@ -114,3 +114,32 @@ class MongoDriver:
         except OperationFailure as e:
             logging.error(f"Error on record update: {e}")
             return False
+
+    def push_seg_queue(self, device_id: str, img_name: str) -> bool:
+        try:
+            return (
+                self.scan_db["seg_queue"]
+                .insert_one({"device_id": device_id, "img_name": img_name})
+                .acknowledged
+            )
+        except OperationFailure as e:
+            logging.error(f"Error on record update: {e}")
+            return False
+
+    def pop_seg_queue(self, device_id: str, img_name: str) -> bool:
+        try:
+            return (
+                self.scan_db["seg_queue"]
+                .delete_one({"device_id": device_id, "img_name": img_name})
+                .acknowledged
+            )
+        except OperationFailure as e:
+            logging.error(f"Error on record update: {e}")
+            return False
+
+    def get_seg_queue(self) -> Union[Cursor, bool]:
+        try:
+            return self.scan_db["seg_queue"].find({})
+        except OperationFailure as e:
+            logging.error(f"Error on record update: {e}")
+            return False

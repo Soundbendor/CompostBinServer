@@ -6,7 +6,15 @@ from typing import Annotated, List
 import aiofiles
 import httpx
 from dotenv import load_dotenv
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile,
+)
 
 from src.core import security
 from src.core.database.db_driver import MongoDriver
@@ -27,6 +35,7 @@ CHUNK_SIZE = 1024 * 1024
 async def compost_scan(
     files: List[Annotated[UploadFile, File()]],
     data: Annotated[CompostScan, Form()],
+    background_tasks: BackgroundTasks,
     authenticated: bool = Depends(security.validate_request),
 ):
 
@@ -34,36 +43,26 @@ async def compost_scan(
     save_dir = f"{OUTPUT_DIRECTORY}/{data.deviceID}"
     # Assume on database side filename is configured with timestamp
 
-    logging.error(files)
-
-    # INFO: We have to write the files sequentially such that we can guarantee
-    # the color image file exists before running the segment_image job
-
+    # Asynchronously write files to disk
     for file in files:
         async with aiofiles.open(f"{save_dir}/{file.filename}", "wb") as out_file:
             while chunk := await file.read(CHUNK_SIZE):
                 await out_file.write(chunk)
 
-    # INFO: Temporairly, we need to run the database insert before
-    # the image segmenation to ensure the database entry exists
+    # Dispatch image to HPC for inference
+    db.push_seg_queue(data.deviceID, data.colorImage)
+    background_tasks.add_task(segment_image, data.deviceID, data.colorImage, save_dir)
 
     # Insert record to database
-    db_response = db.insert_scan(data)
-
-    # Dispatch image to HPC for inference
-    # TODO: make this an async call
-    segment_image(data.deviceID, data.colorImage, save_dir)
-    if db_response:
+    if db.insert_scan(data):
         return {"status": True, "databaseInsert": True}
     raise HTTPException(status_code=500, detail="Failed to add database record")
 
 
-def segment_image(device_id: str, img_name: str, output_dir: str) -> None:
+def segment_image(device_id: str, img_name: str, output_dir: str) -> bool:
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
     files = {"img": open(f"{output_dir}/{img_name}", "rb")}
     headers = {"token": API_KEY}
-    # TODO: Async process images, leave them in queue in case of exception
-    # TODO: Write segmented image file to disk
     with httpx.Client(headers=headers, timeout=20) as client:
         try:
             # Response should contain binary data for segmented image
@@ -72,7 +71,6 @@ def segment_image(device_id: str, img_name: str, output_dir: str) -> None:
             seg_path = f"{output_dir}/segmentImage_{timestamp}.jpg"
             pred_path = f"{output_dir}/labels_{timestamp}.json"
             # Write image to disk
-            # TODO: these should be async writes as well
             with open(seg_path, "wb") as img:
                 img.write(response.content)
             # Save detections and mask coefficients to file
@@ -82,7 +80,12 @@ def segment_image(device_id: str, img_name: str, output_dir: str) -> None:
                 file.write(data)
             # Update database record
             if not db.add_seg(device_id, img_name, pred_path):
-                logging.error("Error with add_seg function")
-
+                logging.error("Error with add_seg database routine")
+            db.pop_seg_queue(device_id, img_name)
+            return True
+        except httpx.TimeoutException as e:
+            logging.error(f"HPC might be down... {e}")
+            return False
         except Exception as e:
             logging.error(f"Error on segmentation image upload route: {e}")
+            return False
