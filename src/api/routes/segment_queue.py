@@ -22,7 +22,7 @@ async def segment_queue(authenticated: bool = Depends(security.validate_request)
 def run_segmentation():
     # First, check if the API is online. If not, return 503
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/health/heartbeat"
-    with httpx.Client as client:
+    with httpx.Client() as client:
         response = client.get(endpoint)
         if not response.status_code == httpx.codes.OK:
             raise HTTPException(status_code=503, detail="HPC is offline.")
