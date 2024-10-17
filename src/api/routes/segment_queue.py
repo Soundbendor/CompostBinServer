@@ -38,6 +38,7 @@ def run_segmentation():
                 img_err = f"{img["device_id"]/img["img_name"]}"
                 logging.error(f"Failure with trying to segment {img_err}. Is the HPC online?")
                 return
+            # If successful, remove from queue
             db.pop_seg_queue(img["device_id"], img["img_name"])
     else:
         logging.error("Error with retrieving segmentation queue...")

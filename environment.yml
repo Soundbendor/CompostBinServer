@@ -261,4 +261,5 @@ dependencies:
       - fastapi-pagination==0.12.23
       - aiofiles
       - python-dotenv
+      - fastapi-utilities
 prefix: /home/theta/.mambaforge/envs/compost-bin-server
