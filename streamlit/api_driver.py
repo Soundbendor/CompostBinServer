@@ -10,13 +10,7 @@ import httpx
 from dotenv import load_dotenv
 from httpx import HTTPError
 
-devmode = os.getenv("DEVMODE")
-
-# TODO: Test if we can always use fastapi/api
-if devmode:
-    BASE_URL = "http://fastapi/api"
-else:
-    BASE_URL = "https://sb-binsight.dri.oregonstate.edu:30080/api"
+BASE_URL = "http://fastapi/api"
 
 
 class APIDriver:
