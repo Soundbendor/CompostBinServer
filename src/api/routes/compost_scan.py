@@ -1,21 +1,100 @@
-from fastapi import APIRouter, Depends
+import json
+import logging
+import os
+from typing import Annotated, List
 
+import aiofiles
+import httpx
+from dotenv import load_dotenv
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile,
+)
+
+from src.core import security
 from src.core.database.db_driver import MongoDriver
 from src.models.compost_scan import CompostScan
-from src.core import security
 
 router = APIRouter()
 db = MongoDriver()
+load_dotenv()
+API_KEY = os.getenv("CV_API_KEY")
+OUTPUT_DIRECTORY = "/data"
+CHUNK_SIZE = 1024 * 1024
 
 
 @router.post(
     "/scan",
     description="Update database with sensor scan from compost bin",
 )
-
-# TODO - Do we want to return anything besides 200 or 404?
-def compost_scan(
-    scan: CompostScan, authenticated: bool = Depends(security.validate_request)
+async def compost_scan(
+    files: List[Annotated[UploadFile, File()]],
+    data: Annotated[CompostScan, Form()],
+    background_tasks: BackgroundTasks,
+    authenticated: bool = Depends(security.validate_request),
 ):
-    db.insert_scan(scan)
-    return {"status": True}
+
+    # Write incoming image/audio files to disk
+    save_dir = f"{OUTPUT_DIRECTORY}/{data.deviceID}"
+    # Assume on database side filename is configured with timestamp
+
+    # Asynchronously write files to disk
+    for file in files:
+        # with open(f"{save_dir}/{file.filename}", "wb") as out_file:
+        #     out_file.write(file.file.read())
+        async with aiofiles.open(f"{save_dir}/{file.filename}", "wb") as out_file:
+            while chunk := await file.read(CHUNK_SIZE):
+                await out_file.write(chunk)
+
+    # Dispatch image to HPC for inference
+    db.push_seg_queue(data.deviceID, data.colorImage)
+    background_tasks.add_task(segment_image, data.deviceID, data.colorImage, save_dir)
+
+    # Insert record to database
+    if db.insert_scan(data):
+        return {"status": True, "databaseInsert": True}
+    raise HTTPException(status_code=500, detail="Failed to add database record")
+
+
+def segment_image(device_id: str, img_name: str, output_dir: str) -> bool:
+    endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
+    # Handle case where file does not exist
+    try:
+        files = {"img": open(f"{output_dir}/{img_name}", "rb")}
+    except Exception as e:
+        logging.error(
+            f"WARN: Image {output_dir}/{img_name} not found. Immediate action needed - Check queue in MongoDB."
+        )
+        return False
+    headers = {"token": API_KEY}
+    with httpx.Client(headers=headers, timeout=60) as client:
+        try:
+            # Response should contain binary data for segmented image
+            response = client.post(endpoint, files=files)
+            timestamp = os.path.splitext(img_name.split("_")[1])[0]
+            seg_path = f"{output_dir}/segmentImage_{timestamp}.jpg"
+            pred_path = f"{output_dir}/labels_{timestamp}.json"
+            # Write image to disk
+            with open(seg_path, "wb") as img:
+                img.write(response.content)
+            # Save detections and mask coefficients to file
+            with open(pred_path, "w", encoding="utf-8") as file:
+                # dump UTF-8 encoded json file
+                data = json.dumps(response.headers["detections"], ensure_ascii=False)
+                file.write(data)
+            # Update database record
+            if not db.add_seg(device_id, img_name, pred_path):
+                logging.error("Error with add_seg database routine")
+            db.pop_seg_queue(device_id, img_name)
+            return True
+        except httpx.TimeoutException as e:
+            logging.error(f"HPC might be down... {e}")
+            return False
+        except Exception as e:
+            logging.error(f"Error on segmentation image upload route: {e}")
+            return False

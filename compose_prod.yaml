@@ -1,0 +1,32 @@
+services:
+  mongo_backup:
+    volumes:
+      - /srv/backups:/data/backups:Z
+
+  mongodb:
+    container_name: mongodb
+    volumes:
+      - /srv/db:/data/db:Z
+
+  fastapi:
+    ports:
+      - "30080:80"
+    volumes:
+      - /srv/data:/data
+
+  nginx:
+    ports:
+      - "30081:443"
+
+  streamlit:
+    environment:
+      - DEVMODE=1
+
+networks:
+  mongoNetwork:
+    ipam:
+      config:
+        - 
+          subnet: 172.18.0.0/16
+          gateway: 172.18.0.1
+

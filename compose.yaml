@@ -2,28 +2,56 @@
 services: 
 
   # MongoDB container connected to the mongoNetwork so we can communicate with FastAPI
-  mongodb:
-    image: mongodb/mongodb-community-server:latest
-    container_name: mongodb
+  mongo_backup:
+    build: ./docker/mongo_backup/
     networks:
       - mongoNetwork
-    volumes:
-      - /home/beerya/mongo:/data/db:Z
+    secrets:
+      - mongoUsername
+      - mongoPassword
+
+  mongodb:
+    build: ./docker/mongo_db/
+    networks:
+      - mongoNetwork
     secrets:
       - mongoConfig
+      - mongoUsername
+      - mongoPassword
     command: --config /run/secrets/mongoConfig
   
   # Build our local container connect it to the mongo bridge network and expose port 80 so we can access the API
   fastapi:
     build: .
-    ports:
-      - "30080:80"
     networks:
       - mongoNetwork
     secrets:
       - fastAPIConfig
-    volumes:
-      - /srv/data:/data
+      - mongoUsername
+      - mongoPassword
+
+  streamlit:
+    build: streamlit/
+    # ports:
+    #   - "30081:8501"
+    expose:
+      - "8501"
+    networks:
+      - mongoNetwork
+    depends_on:
+      - fastapi
+    secrets:
+      - streamlitAPIKey
+      - streamlitCreds
+  
+  nginx:
+    build: nginx/
+    networks:
+      - mongoNetwork
+    depends_on:
+      - streamlit
+    secrets:
+      - sslKey
 
 # Create a bridged network for FastAPI and MongoDB to communicate over
 networks:
@@ -31,14 +59,21 @@ networks:
     driver: bridge
     ipam:
       driver: default
-      config:
-        -
-          subnet: 172.18.0.0/16
-          gateway: 172.18.0.1
 
 # Read mong.conf and the fastAPI .env file in as secrets
 secrets:
+  mongoPassword:
+    file: ./.mongoDBPassword
+  mongoUsername:
+    file: ./.mongoDBUsername
   mongoConfig:
     file: ./mongo.conf
   fastAPIConfig:
     file: ./.env
+  streamlitAPIKey:
+    file: ./streamlit/.env
+  streamlitCreds:
+    file: ./streamlit/creds.yaml
+  sslKey:
+    file: /etc/ssl/private/server.key
+

@@ -1,0 +1,32 @@
+services:
+  mongo_backup:
+    volumes:
+      - /srv/binsight/dev_backups:/data/backups:Z
+
+  mongodb:
+    container_name: mongodb_dev
+    volumes:
+      - /srv/binsight/dev_db_new:/data/db:Z
+
+  fastapi:
+    ports:
+      - "30082:80"
+    volumes:
+      - /srv/binsight/dev_data:/data
+
+  nginx:
+    ports:
+      - "30083:443"
+
+  streamlit:
+    environment:
+      - DEVMODE=1
+
+networks:
+  mongoNetwork:
+    ipam:
+      config:
+        - 
+          subnet: 172.19.0.0/16
+          gateway: 172.19.0.1
+

@@ -1,2 +1,8 @@
 .env
 data/*
+.mongoDBPassword
+.mongoDBUsername
+streamlit/.env
+streamlit/creds.yaml
+streamlit/*.pem
+nginx/certs

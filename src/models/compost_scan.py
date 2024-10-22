@@ -1,14 +1,15 @@
+import json
 from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 
 class CompostScan(BaseModel):
-    colorImage: Annotated[str, "S3 URI"]
-    depthImage: Annotated[str, "S3 URI"]
-    heatmapImage: Annotated[str, "S3 URI"]
-    topologyMap: Annotated[str, "S3 URI"]
-    voiceRecording: Annotated[str, "S3 URI"]
+    colorImage: Annotated[str, "File Path"]
+    depthImage: Annotated[str, "File Path"]
+    heatmapImage: Annotated[str, "File Path"]
+    topologyMap: Annotated[str, "File Path"]
+    voiceRecording: Annotated[str, "File Path"]
     total_weight: float
     weight_delta: float
     temperature: float
@@ -19,4 +20,11 @@ class CompostScan(BaseModel):
     tvoc: float
     transcription: str
     userTrigger: bool
-    deviceID: int
+    deviceID: Annotated[str, "rPi Serial Number"]
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_to_json(cls, value):
+        if isinstance(value, str):
+            return cls(**json.loads(value))
+        return value
