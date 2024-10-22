@@ -63,7 +63,14 @@ async def compost_scan(
 
 def segment_image(device_id: str, img_name: str, output_dir: str) -> bool:
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
-    files = {"img": open(f"{output_dir}/{img_name}", "rb")}
+    # Handle case where file does not exist
+    try:
+        files = {"img": open(f"{output_dir}/{img_name}", "rb")}
+    except Exception as e:
+        logging.error(
+            f"WARN: Image {output_dir}/{img_name} not found. Immediate action needed - Check queue in MongoDB."
+        )
+        return False
     headers = {"token": API_KEY}
     with httpx.Client(headers=headers, timeout=60) as client:
         try:
