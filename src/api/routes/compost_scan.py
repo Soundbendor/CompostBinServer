@@ -24,7 +24,7 @@ router = APIRouter()
 db = MongoDriver()
 load_dotenv()
 API_KEY = os.getenv("CV_API_KEY")
-OUTPUT_DIRECTORY = "/data/"
+OUTPUT_DIRECTORY = "/data"
 CHUNK_SIZE = 1024 * 1024
 
 
