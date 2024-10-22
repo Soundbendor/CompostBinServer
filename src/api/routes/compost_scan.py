@@ -46,8 +46,7 @@ async def compost_scan(
     # Asynchronously write files to disk
     for file in files:
         async with aiofiles.open(f"{save_dir}/{file.filename}", "wb") as out_file:
-            while chunk := await file.read(CHUNK_SIZE):
-                await out_file.write(chunk)
+            await out_file.write(file.read())
 
     # Dispatch image to HPC for inference
     db.push_seg_queue(data.deviceID, data.colorImage)
