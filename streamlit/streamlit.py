@@ -5,11 +5,11 @@ from typing import Union
 
 import streamlit_authenticator as stauth
 import yaml
-from api_driver import APIDriver
 from streamlit_autorefresh import st_autorefresh
 from yaml.loader import SafeLoader
 
 import streamlit as st
+from api_driver import APIDriver
 
 PREVIEW_RESULTS_LIMIT = 15
 
@@ -50,10 +50,6 @@ class StreamlitPage:
             st.error("Username/Password is incorrect!")
         else:
             st.warning("Please enter your username and password.")
-
-    # INFO: We want to avoid calling this until the user logs in to prevent data exfiltration attacks
-    def read_class_map(self) -> pd.DataFrame:
-        return pd.read_csv("food_waste_map.csv", index_col=0, encoding="latin1")
 
     def changed_selected_device(self):
         # The current page we are on for a given device should be reset when the device changes
@@ -132,12 +128,12 @@ class StreamlitPage:
                 )
                 try:
                     if latest_detect["segmentResults"] != "null.txt":
-                        detection_indices = self.api.get_detections(
+                        detections = self.api.get_detections(
                             latest_detect["deviceID"], latest_detect["segmentResults"]
                         )
                         st.write("### Detections:")
-                        for det in detection_indices:
-                            st.write(df.iloc[int(det)]["Food Item"])
+                        for det, conf in detections:
+                            st.write(f"{det}: {conf:,.2f}")
                 except KeyError as e:
                     logging.error(
                         "Error: Outdated image, failed to retrieve segmentation results"
