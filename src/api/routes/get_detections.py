@@ -1,9 +1,7 @@
 import json
 import logging
 
-import pandas as pd
 from fastapi import APIRouter, Depends
-
 from src.core import security
 
 router = APIRouter()
