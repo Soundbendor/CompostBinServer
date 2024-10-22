@@ -10,15 +10,16 @@ from httpx import HTTPError
 
 devmode = os.getenv("DEVMODE")
 
+# TODO: Test if we can always use fastapi/api
 if devmode:
     BASE_URL = "http://fastapi/api"
 else:
-    BASE_URL = "http://sb-binsight.dri.oregonstate.edu:30080/api"
+    BASE_URL = "https://sb-binsight.dri.oregonstate.edu:30080/api"
 
 
 class APIDriver:
     def __init__(self) -> None:
-        self.client = httpx.Client()
+        self.client = httpx.Client(verify=False)
         self.api_key = self._get_api_key()
         self.header = {"token": self.api_key}
 
