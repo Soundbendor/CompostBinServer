@@ -141,5 +141,5 @@ class MongoDriver:
         try:
             return self.scan_db["seg_queue"].find({})
         except OperationFailure as e:
-            logging.error(f"Error on record update: {e}")
+            logging.error(f"Error on record search: {e}")
             return False
