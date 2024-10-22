@@ -74,7 +74,7 @@ class StreamlitPage:
         if st.session_state["currentDetection"] > 1:
             st.session_state["currentDetection"] -= 1
 
-    def display_detection(self, df: pd.DataFrame, device_id: str) -> None:
+    def display_detection(self, device_id: str) -> None:
         # TODO: If the number of results for this given device ID is 0, do something to handle it.
         try:
             latest_detect = self.api.get_detection(
@@ -153,7 +153,7 @@ def main():
         device_id = page.select_device()
         if device_id != "None":
             # Pull the actual device ID number from the map that may include aliases
-            page.display_detection(df, st.session_state["deviceList"][device_id])
+            page.display_detection(st.session_state["deviceList"][device_id])
 
 
 if __name__ == "__main__":
