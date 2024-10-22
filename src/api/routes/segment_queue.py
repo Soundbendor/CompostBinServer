@@ -30,7 +30,6 @@ def run_segmentation():
     # If the HPC is alive, get all of the unsegmented images in queue
     imgs = db.get_seg_queue()
     # Make sure the database is alive...
-
     if not imgs:
         logging.error("Error with retrieving segmentation queue...")
         return
@@ -38,11 +37,12 @@ def run_segmentation():
         # It's okay for this process to happen synchronously, since this entire endpoint is in a background thread
         output_dir = f"{OUTPUT_DIRECTORY}/{img['device_id']}"
         # If segment_image fails, break.
+        logging.error(f"DEBUG: Segmenting {img['img_name']} at {output_dir}")
         if not segment_image(img["device_id"], img["img_name"], output_dir):
             img_err = f"{img['device_id']}/{img['img_name']}"
             logging.error(
                 f"Failure with trying to segment {img_err}. Is the HPC online?"
             )
-            return
-        # If successful, remove from queue
-        db.pop_seg_queue(img["device_id"], img["img_name"])
+        else:
+            # If successful, remove from queue
+            db.pop_seg_queue(img["device_id"], img["img_name"])
