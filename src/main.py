@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from fastapi_pagination import add_pagination
 from fastapi_utils.tasks import repeat_every
 
-from api.routes.segment_queue import run_segmentation
 from src.api.router import api_router
+from src.api.routes.segment_queue import run_segmentation
 from src.core.config import API_PREFIX, APP_NAME, APP_VERSION
 from src.core.event_handlers import start_app_handler, stop_app_handler
 
