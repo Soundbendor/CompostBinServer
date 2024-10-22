@@ -9,14 +9,15 @@ services:
       - /srv/binsight/dev_db_new:/data/db:Z
 
   fastapi:
-    ports:
-      - "30082:80"
+    expose:
+      - "80"
     volumes:
       - /srv/binsight/dev_data:/data
 
   nginx:
     ports:
       - "30083:443"
+      - "30082:8081"
 
   streamlit:
     environment:
