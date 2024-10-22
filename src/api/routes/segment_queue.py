@@ -19,6 +19,7 @@ db = MongoDriver()
 async def segment_queue(authenticated: bool = Depends(security.validate_request)):
     run_segmentation()
 
+
 def run_segmentation():
     # First, check if the API is online. If not, return 503
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/health/heartbeat"
@@ -35,12 +36,12 @@ def run_segmentation():
             output_dir = f"{OUTPUT_DIRECTORY}/{img['device_id']}"
             # If segment_image fails, break.
             if not segment_image(img["device_id"], img["img_name"], output_dir):
-                img_err = f"{img["device_id"]}/{img["img_name"]}"
-                logging.error(f"Failure with trying to segment {img_err}. Is the HPC online?")
+                img_err = f"{img['device_id']}/{img['img_name']}"
+                logging.error(
+                    f"Failure with trying to segment {img_err}. Is the HPC online?"
+                )
                 return
             # If successful, remove from queue
             db.pop_seg_queue(img["device_id"], img["img_name"])
     else:
         logging.error("Error with retrieving segmentation queue...")
-
-
