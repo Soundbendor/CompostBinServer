@@ -262,4 +262,5 @@ dependencies:
       - aiofiles
       - python-dotenv
       - fastapi-utils
+      - typing_inspect
 prefix: /home/theta/.mambaforge/envs/compost-bin-server
