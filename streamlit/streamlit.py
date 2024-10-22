@@ -3,6 +3,7 @@
 import logging
 from typing import Union
 
+import pandas as pd
 import streamlit_authenticator as stauth
 import yaml
 from streamlit_autorefresh import st_autorefresh
