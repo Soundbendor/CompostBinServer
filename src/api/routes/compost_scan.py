@@ -41,7 +41,7 @@ async def compost_scan(
 
     # Write incoming image/audio files to disk
     save_dir = f"{OUTPUT_DIRECTORY}/{data.deviceID}"
-    os.makedirs(save_dir, exist=True)
+    os.makedirs(save_dir, exist_ok=True)
     # Assume on database side filename is configured with timestamp
 
     # Asynchronously write files to disk
