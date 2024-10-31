@@ -41,6 +41,7 @@ async def compost_scan(
 
     # Write incoming image/audio files to disk
     save_dir = f"{OUTPUT_DIRECTORY}/{data.deviceID}"
+    os.makedirs(save_dir, exist=True)
     # Assume on database side filename is configured with timestamp
 
     # Asynchronously write files to disk
@@ -48,7 +49,6 @@ async def compost_scan(
         # with open(f"{save_dir}/{file.filename}", "wb") as out_file:
         #     out_file.write(file.file.read())
         path = f"{save_dir}/{file.filename}"
-        os.makedirs(path, exist_ok=True)
         async with aiofiles.open(path, "wb") as out_file:
             while chunk := await file.read(CHUNK_SIZE):
                 await out_file.write(chunk)
