@@ -47,7 +47,9 @@ async def compost_scan(
     for file in files:
         # with open(f"{save_dir}/{file.filename}", "wb") as out_file:
         #     out_file.write(file.file.read())
-        async with aiofiles.open(f"{save_dir}/{file.filename}", "wb") as out_file:
+        path = f"{save_dir}/{file.filename}"
+        os.makedirs(path, exist_ok=True)
+        async with aiofiles.open(path, "wb") as out_file:
             while chunk := await file.read(CHUNK_SIZE):
                 await out_file.write(chunk)
 
