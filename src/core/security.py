@@ -30,7 +30,7 @@ api_device_key = APIKeyHeader(
 
 
 # Validate requests from the webhook, this should be used only where the webhook should be able to access
-def validate_webhook_request(request: Request) -> bool:
+async def validate_webhook_request(request: Request) -> bool:
 
     # Load api key from environment file
     load_dotenv()
@@ -38,7 +38,8 @@ def validate_webhook_request(request: Request) -> bool:
     if not key:
         raise HTTPException(status_code=500, detail="Failed to load webhook API key.")
     # WARN: is request.body valid?
-    hash = hmac.new(key.encode("utf-8"), msg=request.body(), digestmod=hashlib.sha256)
+    msg_b = await request.body()
+    hash = hmac.new(key.encode("utf-8"), msg=msg_b, digestmod=hashlib.sha256)
 
     # SHA256 encode the key
     expected_signature = "sha256" + hash.hexdigest()
