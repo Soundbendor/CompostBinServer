@@ -38,7 +38,7 @@ def validate_webhook_request(request: Request) -> bool:
     if not key:
         raise HTTPException(status_code=500, detail="Failed to load webhook API key.")
     # WARN: is request.body valid?
-    hash = hmac.new(key.encode("utf-8"), msg=request, digestmod=hashlib.sha256)
+    hash = hmac.new(key.encode("utf-8"), msg=request.body, digestmod=hashlib.sha256)
 
     # SHA256 encode the key
     expected_signature = "sha256" + hash.hexdigest()
