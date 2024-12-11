@@ -12,6 +12,7 @@ from src.api.routes import (
     secure_heartbeat,
     segment_queue,
     update_annotation,
+    update_transcription,
     upload_logs,
 )
 
@@ -22,7 +23,8 @@ api_router.include_router(compost_scan.router, tags=["compost_scan"])
 api_router.include_router(get_detections.router, tags=["get_detections"])
 api_router.include_router(get_image_info.router, tags=["get_image_info"])
 api_router.include_router(get_images.router, tags=["get_images"])
-api_router.include_router(update_annotation.router, tags=["update_annotation"])
+api_router.include_router(update_annotation.router, tags=["update_entry"])
+api_router.include_router(update_transcription.router, tags=["update_entry"])
 api_router.include_router(upload_logs.router, tags=["diagnostics"])
 api_router.include_router(detect_update.router, tags=["diagnostics"])
 api_router.include_router(check_for_updates.router, tags=["diagnostics"])

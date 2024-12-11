@@ -43,7 +43,7 @@ class MongoDriver:
             return False
 
     # TODO: Should this be updating the "annotated" bool as well?
-    def update_record(
+    def update_annotation(
         self, deviceID: str, image_name: str, annotation: List[Annotation]
     ) -> bool:
         try:
@@ -56,6 +56,28 @@ class MongoDriver:
                             "app_annotation": [
                                 x.model_dump(mode="json") for x in annotation
                             ],
+                            "lastModified": datetime.now(),
+                        }
+                    },
+                )
+                .acknowledged
+            )
+        except OperationFailure:
+            return False
+
+    # Update a given entries verbal image transcription with a custom one
+    def update_transcription(
+        self, deviceID: str, image_name: str, transcription: str
+    ) -> bool:
+        try:
+            return (
+                self.scan_db["compost_entries"]
+                .update_one(
+                    {"deviceID": deviceID, "colorImage": image_name},
+                    {
+                        "$set": {
+                            "hasCustomTranscription": True,
+                            "transcription": transcription,
                             "lastModified": datetime.now(),
                         }
                     },

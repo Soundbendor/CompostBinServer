@@ -20,6 +20,6 @@ def update_annotation(
     annotation: list[Annotation],
     authenticated: bool = Depends(security.validate_request),
 ):
-    if db.update_record(deviceID, img_name, annotation):
+    if db.update_annotation(deviceID, img_name, annotation):
         return {"status": True}
     raise HTTPException(status_code=500, detail="Failed to add annotation to database")
