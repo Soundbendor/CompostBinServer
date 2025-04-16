@@ -42,7 +42,9 @@ async def validate_webhook_request(request: Request) -> bool:
     hash = hmac.new(key.encode("utf-8"), msg=msg_b, digestmod=hashlib.sha256)
 
     # SHA256 encode the key
-    expected_signature = "sha256" + hash.hexdigest()
+    expected_signature = "sha256=" + hash.hexdigest()
+    logging.error(expected_signature)
+    logging.error(request.headers["X-Hub-Signature-256"])
     if not hmac.compare_digest(
         expected_signature, request.headers["X-Hub-Signature-256"]
     ):
