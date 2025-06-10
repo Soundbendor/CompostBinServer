@@ -127,6 +127,7 @@ class StreamlitPage:
                     dataFrame.astype(str).style.hide(axis="index").to_html(),
                     unsafe_allow_html=True,
                 )
+                st.write(f"Commit ID: {latest_detect["commitID"]}")
                 try:
                     if latest_detect["segmentResults"] != "null.txt":
                         detections = self.api.get_detections(

@@ -42,6 +42,7 @@ def get_image_info(
             "co2_eq": 1,
             "tvoc": 1,
             "transcription": 1,
+            "commitID": 1,
             "deviceID": 1,
             "annotated": 1,
         },
