@@ -1,5 +1,5 @@
 import json
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import BaseModel, model_validator
 
@@ -21,7 +21,7 @@ class CompostScan(BaseModel):
     transcription: str
     userTrigger: bool
     deviceID: Annotated[str, "rPi Serial Number"]
-    commitID: Annotated[str, "Git Commit version of the current bucket"]
+    commitID: Optional[Annotated[str, "Git Commit version of the current bucket"]]
 
     @model_validator(mode="before")
     @classmethod
