@@ -1,0 +1,202 @@
+name: Build and Publish Server Containers
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Which container image(s) to build and push"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - api
+          - web
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  API_IMAGE: ghcr.io/soundbendor/compostsense_api
+  WEB_IMAGE: ghcr.io/soundbendor/compostsense_web
+
+jobs:
+  test:
+    name: Run Server Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            fastapi==0.110.2 \
+            pydantic==2.7.1 \
+            httpx==0.27.0 \
+            pymongo==4.6.3 \
+            starlette==0.37.2 \
+            python-dotenv \
+            pytest
+
+      - name: Run pytest
+        run: PYTHONPATH=. pytest -v tests/
+
+  changes:
+    name: Detect Changed Container Targets
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    outputs:
+      build_api: ${{ steps.detect.outputs.build_api }}
+      build_web: ${{ steps.detect.outputs.build_web }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Determine targets to build
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            target="${{ inputs.target }}"
+            if [[ "$target" == "both" || "$target" == "api" ]]; then
+              echo "build_api=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "build_api=false" >> "$GITHUB_OUTPUT"
+            fi
+            if [[ "$target" == "both" || "$target" == "web" ]]; then
+              echo "build_web=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "build_web=false" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+
+          if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            changed_files="$(git diff --name-only HEAD^ HEAD)"
+          else
+            changed_files=""
+          fi
+
+          if [[ -z "$changed_files" ]]; then
+            echo "build_api=true" >> "$GITHUB_OUTPUT"
+            echo "build_web=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if printf '%s\n' "$changed_files" | grep -qE '^(src/|Dockerfile$|environment\.yml$|\.dockerignore$|\.github/workflows/docker-images\.yml$)'; then
+            echo "build_api=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_api=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if printf '%s\n' "$changed_files" | grep -qE '^(streamlit/|\.github/workflows/docker-images\.yml$)'; then
+            echo "build_web=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_web=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-api:
+    name: Build & Push FastAPI Image (GHCR)
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.build_api == 'true'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.API_IMAGE }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-
+
+      - name: Build and push FastAPI container
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=compostsense-api
+          cache-to: type=gha,mode=max,scope=compostsense-api
+
+  build-web:
+    name: Build & Push Streamlit Image (GHCR)
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.build_web == 'true'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.WEB_IMAGE }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-
+
+      - name: Build and push Streamlit container
+        uses: docker/build-push-action@v6
+        with:
+          context: ./streamlit
+          file: ./streamlit/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=compostsense-web
+          cache-to: type=gha,mode=max,scope=compostsense-web
