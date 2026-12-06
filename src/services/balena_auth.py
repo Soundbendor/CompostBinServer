@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import logging
 from typing import Optional
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import httpx
 
@@ -54,11 +54,13 @@ def verify_balena_device(
     request_timeout = (
         config.BALENA_API_TIMEOUT_SECONDS if timeout is None else timeout
     )
-    endpoint = f"{base_url}/v6/device"
-    params = {
-        "$filter": f"uuid eq '{balena_uuid}'",
-        "$select": "id,uuid,device_name",
-    }
+    # OpenBalena's PineJS OData parser rejects percent-encoded `$filter` / `$select`
+    # (`%24filter`) with HTTP 400 Malformed URL, so build the query string directly.
+    safe_uuid = quote(balena_uuid, safe="")
+    endpoint = (
+        f"{base_url}/v6/device"
+        f"?$filter=uuid%20eq%20%27{safe_uuid}%27&$select=id,uuid,device_name"
+    )
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/json",
@@ -69,7 +71,7 @@ def verify_balena_device(
         httpx.Client(verify=True, timeout=request_timeout) if owns_client else client
     )
     try:
-        response = http_client.get(endpoint, params=params, headers=headers)
+        response = http_client.get(endpoint, headers=headers)
     except httpx.HTTPError as exc:
         logger.warning(
             "OpenBalena device verification failed due to transport error (%s).",

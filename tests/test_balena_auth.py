@@ -12,6 +12,7 @@ def test_verify_balena_device_accepts_matching_uuid():
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen["url"] = str(request.url)
+        seen["raw_path"] = request.url.raw_path
         seen["auth"] = request.headers.get("Authorization")
         return httpx.Response(
             200,
@@ -38,6 +39,12 @@ def test_verify_balena_device_accepts_matching_uuid():
     assert result.device_name == "fixture-bin-01"
     assert seen["auth"] == "Bearer fixture-balena-token"
     assert seen["url"].startswith("https://api.example.invalid/v6/device?")
+    assert (
+        seen["raw_path"]
+        == b"/v6/device?$filter=uuid%20eq%20%270123456789abcdef0123456789abcdef%27&$select=id,uuid,device_name"
+    )
+    assert b"%24filter" not in seen["raw_path"]
+    assert b"%24select" not in seen["raw_path"]
 
 
 def test_verify_balena_device_rejects_empty_device_list():
