@@ -126,22 +126,62 @@ def _load_secrets_safely() -> Optional[Mapping[str, Any]]:
         return None
 
 
+def _render_auth_card(
+    *,
+    message: str,
+    status: str = "info",
+    button_label: Optional[str] = None,
+    button_type: str = "primary",
+    on_click: Any = None,
+    caption: Optional[str] = None,
+) -> None:
+    """Render a centered, card-style authentication view using native Streamlit layout."""
+    st.space("large")
+    with st.container(horizontal_alignment="center"):
+        with st.container(
+            border=True,
+            width=460,
+            horizontal_alignment="center",
+            gap="medium",
+        ):
+            st.subheader("OSU Smart Compost Console", text_alignment="center")
+            if status == "error":
+                st.error(message)
+            else:
+                st.markdown(message, width="stretch", text_alignment="center")
+            if button_label and on_click is not None:
+                st.button(
+                    button_label,
+                    type=button_type,
+                    on_click=on_click,
+                    width="stretch",
+                )
+            if caption:
+                st.caption(caption, text_alignment="center")
+
+
 def require_authenticated_user() -> Optional[dict[str, str]]:
     """Gate the Streamlit app behind native Google OIDC and fail-closed authorization."""
     secrets_dict = _load_secrets_safely()
     if secrets_dict is None:
-        st.error(
-            "Authentication is not configured properly on the server. "
-            "Contact an administrator."
+        _render_auth_card(
+            message=(
+                "Authentication is not configured properly on the server. "
+                "Contact an administrator."
+            ),
+            status="error",
         )
         return None
 
     is_valid, reason = validate_auth_configuration(secrets_dict)
     if not is_valid:
         logger.error("Invalid Streamlit OIDC configuration: %s", reason)
-        st.error(
-            "Authentication is not configured properly on the server. "
-            "Contact an administrator."
+        _render_auth_card(
+            message=(
+                "Authentication is not configured properly on the server. "
+                "Contact an administrator."
+            ),
+            status="error",
         )
         return None
 
@@ -149,18 +189,26 @@ def require_authenticated_user() -> Optional[dict[str, str]]:
         logged_in = bool(st.user.is_logged_in)
     except Exception as exc:
         logger.error("Unable to inspect OIDC login state (%s).", type(exc).__name__)
-        st.error(
-            "Authentication service is temporarily unavailable. "
-            "Contact an administrator."
+        _render_auth_card(
+            message=(
+                "Authentication service is temporarily unavailable. "
+                "Contact an administrator."
+            ),
+            status="error",
         )
         return None
 
     if not logged_in:
-        st.info(
-            "Sign in with an authorized Google account to access the "
-            "OSU Smart Compost Bin console."
+        _render_auth_card(
+            message=(
+                "Sign in with an authorized Google account to access the "
+                "OSU Smart Compost Bin console."
+            ),
+            button_label="Sign in with Google",
+            button_type="primary",
+            on_click=st.login,
+            caption="Authorized internal researchers only",
         )
-        st.button("Sign in with Google", type="primary", on_click=st.login)
         return None
 
     email = st.user.get("email")
@@ -173,10 +221,16 @@ def require_authenticated_user() -> Optional[dict[str, str]]:
 
     if not is_user_authorized(email, email_verified, allowed_emails, allowed_domains):
         logger.warning("Unauthorized OIDC login attempt denied.")
-        st.error(
-            "Access denied: your Google account is not authorized to view this console."
+        _render_auth_card(
+            message=(
+                "Access denied: your Google account is not authorized to view "
+                "this console."
+            ),
+            status="error",
+            button_label="Sign out",
+            button_type="secondary",
+            on_click=st.logout,
         )
-        st.button("Sign out", on_click=st.logout)
         return None
 
     with st.sidebar:

@@ -243,6 +243,46 @@ def test_parse_capture_timestamp_handles_valid_and_malformed_filenames():
 
 
 def test_no_unsafe_html_or_leaked_creds_file():
-    source = (STREAMLIT_DIR / "streamlit.py").read_text(encoding="utf-8")
-    assert "unsafe_allow_html" not in source
+    for fname in ("streamlit.py", "auth.py"):
+        source = (STREAMLIT_DIR / fname).read_text(encoding="utf-8")
+        assert "unsafe_allow_html" not in source
     assert not (STREAMLIT_DIR / ".streamlit" / "creds.yaml").exists()
+
+
+def test_centered_login_card_renders_without_exception(tmp_path):
+    from streamlit.testing.v1 import AppTest
+
+    secret_file = tmp_path / "secrets.toml"
+    secret_file.write_text(
+        "\n".join(
+            [
+                "[auth]",
+                'redirect_uri = "https://bins.aidanbeery.com/oauth2callback"',
+                'cookie_secret = "' + ("x" * 48) + '"',
+                'client_id = "123456-test.apps.googleusercontent.com"',
+                'client_secret = "GOCSPX-test-secret"',
+                'server_metadata_url = "https://accounts.google.com/.well-known/openid-configuration"',
+                "",
+                "[access_control]",
+                'allowed_emails = ["researcher@oregonstate.edu"]',
+                "allowed_domains = []",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    previous_files = st_config.get_option("secrets.files")
+    st_config.set_option("secrets.files", [str(secret_file)])
+    secrets_singleton._reset()
+    try:
+        at = AppTest.from_file(str(STREAMLIT_DIR / "streamlit.py"))
+        at.run()
+        assert not at.exception
+        assert any(btn.label == "Sign in with Google" for btn in at.button)
+        assert any(
+            "Sign in with an authorized Google account" in md.value
+            for md in at.markdown
+        )
+    finally:
+        st_config.set_option("secrets.files", previous_files)
+        secrets_singleton._reset()

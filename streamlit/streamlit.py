@@ -139,11 +139,12 @@ class StreamlitPage:
 
 def main() -> None:
     st.set_page_config(page_title="OSU Smart Compost Data Explorer", layout="wide")
-    st.write("## 🍕 OSU Food Detection Viewer")
 
     user = require_authenticated_user()
     if user is None:
         st.stop()
+
+    st.write("## 🍕 OSU Food Detection Viewer")
 
     try:
         api = get_api_driver()
