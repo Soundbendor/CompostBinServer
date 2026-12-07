@@ -395,6 +395,9 @@ def test_query_param_deep_link_and_fleet_jump_and_live_follow(monkeypatch):
     )
     monkeypatch.setattr(api_driver_module, "APIDriver", lambda *a, **kw: fake_api)
 
+    def _qp_val(raw: Any) -> Any:
+        return raw[0] if isinstance(raw, list) and len(raw) == 1 else raw
+
     # Deep link directly to bin_a + older scan_a2
     at = AppTest.from_file(str(STREAMLIT_DIR / "streamlit.py"))
     at.query_params["bin"] = bin_a.device_id
@@ -402,8 +405,8 @@ def test_query_param_deep_link_and_fleet_jump_and_live_follow(monkeypatch):
     at.run(timeout=15)
     assert not at.exception
     assert any("Pinned deep-link citrus peel" in m.value for m in at.markdown)
-    assert at.query_params["bin"] == [bin_a.device_id]
-    assert at.query_params["scan"] == [scan_a2.color_image]
+    assert _qp_val(at.query_params["bin"]) == bin_a.device_id
+    assert _qp_val(at.query_params["scan"]) == scan_a2.color_image
 
     # Jump to Beta Bin from Fleet Overview
     jump_select = next(s for s in at.selectbox if s.key == "fleet_jump_bin_select")
@@ -413,7 +416,7 @@ def test_query_param_deep_link_and_fleet_jump_and_live_follow(monkeypatch):
     assert not at.exception
     assert any("Second bin lettuce leaves" in m.value for m in at.markdown)
     assert any("Source: Unaliased" in c.value for c in at.sidebar.caption)
-    assert at.query_params["bin"] == [bin_b.device_id]
+    assert _qp_val(at.query_params["bin"]) == bin_b.device_id
 
     # Toggle Live Demo Follow (10s) on and verify fragment renders without error
     live_toggle = next(t for t in at.sidebar.toggle if t.key == "sidebar_live_follow")
