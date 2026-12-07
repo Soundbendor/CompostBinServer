@@ -1,6 +1,6 @@
 # Smart Compost Bin Streamlit Data Explorer
 
-Internal researcher console hosted at `https://bins.aidanbeery.com` (`ghcr.io/soundbendor/compostsense_web`).
+Internal researcher console hosted at `https://bins.compostsense.com` (`ghcr.io/soundbendor/compostsense_web`).
 
 ## Features & Views
 
@@ -45,12 +45,12 @@ The console uses **Streamlit Native OIDC (`st.login` / `st.user` / `st.logout`)*
    - Under **Data Access / Scopes**, only the default OIDC scopes (`openid`, `email`, `profile`) are needed.
 3. **Create an OAuth 2.0 Web Client**:
    - Open **Google Auth Platform -> Clients -> Create client** (or **APIs & Services -> Credentials -> Create Credentials -> OAuth client ID**).
-   - Select **Application type: Web application** and give it a name (e.g., `bins.aidanbeery.com`).
+   - Select **Application type: Web application** and give it a name (e.g., `bins.compostsense.com`).
    - Add **Authorized JavaScript origins**:
-     - `https://bins.aidanbeery.com`
+     - `https://bins.compostsense.com`
      - `http://localhost:8501` *(optional, for local development)*
    - Add **Authorized redirect URIs**:
-     - `https://bins.aidanbeery.com/oauth2callback`
+     - `https://bins.compostsense.com/oauth2callback`
      - `http://localhost:8501/oauth2callback` *(optional, for local development)*
    - Click **Create** and copy the **Client ID** and **Client Secret**.
 

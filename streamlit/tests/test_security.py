@@ -24,7 +24,7 @@ from auth import is_user_authorized, validate_auth_configuration
 def _valid_secrets_dict() -> dict:
     return {
         "auth": {
-            "redirect_uri": "https://bins.aidanbeery.com/oauth2callback",
+            "redirect_uri": "https://bins.compostsense.com/oauth2callback",
             "cookie_secret": "a" * 48,
             "client_id": "1234567890-example.apps.googleusercontent.com",
             "client_secret": "GOCSPX-example-secret-value",
@@ -118,7 +118,7 @@ def test_streamlit_auth_util_accepts_single_provider_secrets_toml(tmp_path):
         '\n'.join(
             [
                 "[auth]",
-                'redirect_uri = "https://bins.aidanbeery.com/oauth2callback"',
+                'redirect_uri = "https://bins.compostsense.com/oauth2callback"',
                 'cookie_secret = "' + ("x" * 48) + '"',
                 'client_id = "123456-test.apps.googleusercontent.com"',
                 'client_secret = "GOCSPX-test-secret"',
@@ -257,7 +257,7 @@ def test_centered_login_card_renders_without_exception(tmp_path):
         "\n".join(
             [
                 "[auth]",
-                'redirect_uri = "https://bins.aidanbeery.com/oauth2callback"',
+                'redirect_uri = "https://bins.compostsense.com/oauth2callback"',
                 'cookie_secret = "' + ("x" * 48) + '"',
                 'client_id = "123456-test.apps.googleusercontent.com"',
                 'client_secret = "GOCSPX-test-secret"',
