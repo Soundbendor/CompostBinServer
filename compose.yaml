@@ -42,7 +42,8 @@ services:
       - fastapi
     secrets:
       - streamlitAPIKey
-      - streamlitCreds
+      - source: streamlitSecrets
+        target: /code/.streamlit/secrets.toml
       - deviceAliases
   
   nginx:
@@ -73,8 +74,8 @@ secrets:
     file: ./.env
   streamlitAPIKey:
     file: ./streamlit/.env
-  streamlitCreds:
-    file: ./streamlit/creds.yaml
+  streamlitSecrets:
+    file: ./streamlit/.streamlit/secrets.toml
   sslKey:
     file: /etc/ssl/private/server.key
   deviceAliases:

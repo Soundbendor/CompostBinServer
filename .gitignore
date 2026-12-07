@@ -2,7 +2,15 @@
 data/*
 .mongoDBPassword
 .mongoDBUsername
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
 streamlit/.env
 streamlit/creds.yaml
+streamlit/.streamlit/creds.yaml
+streamlit/secrets.toml
+streamlit/.streamlit/secrets.toml
+streamlit/deviceAliases.json
 streamlit/*.pem
 nginx/certs

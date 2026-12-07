@@ -1,161 +1,182 @@
-# WARN: Typechecking disable for this file because of upstream streamlit bugs
-# type: ignore
 import logging
-from typing import Union
+from typing import Any, Optional
 
 import pandas as pd
-import streamlit_authenticator as stauth
-import yaml
-from streamlit_autorefresh import st_autorefresh
-from yaml.loader import SafeLoader
-
 import streamlit as st
-from api_driver import APIDriver
 
-PREVIEW_RESULTS_LIMIT = 15
+from api_driver import APIDriver, APIDriverError
+from auth import require_authenticated_user
+
+logger = logging.getLogger(__name__)
+
+
+@st.cache_resource
+def get_api_driver() -> APIDriver:
+    """Create a single cached APIDriver per server process to reuse HTTP connections."""
+    return APIDriver()
+
+
+def _fmt_metric(value: Any, unit: str) -> str:
+    if value is None:
+        return "N/A"
+    try:
+        return f"{round(float(value), 2)} {unit}"
+    except (TypeError, ValueError):
+        return "N/A"
+
+
+def _fmt_text(value: Any) -> str:
+    if value is None:
+        return "N/A"
+    text = str(value).strip()
+    return text if text else "N/A"
 
 
 class StreamlitPage:
-
-    def __init__(self) -> None:
-        st.set_page_config(layout="wide")
-        # Enable autorefresh
-        st_autorefresh(interval=5000, limit=1000000, key="fizzbuzzcounter")
-        # Write page header
-        st.write("## 🍕 OSU Food Detection Viewer")
-        # Load credentials into memory
-        self.creds = self._get_user_creds()
-        # Open API connection
-        self.api = APIDriver()
-
-        # The current page we are on for a given device
+    def __init__(self, api: APIDriver) -> None:
+        self.api = api
         if "currentDetection" not in st.session_state:
             st.session_state["currentDetection"] = 1
 
-    def _get_user_creds(self) -> dict:
-        with open("/run/secrets/streamlitCreds") as f:
-            return yaml.load(f, Loader=SafeLoader)
-
-    # Returns true if user successfully logs in
-    def run_auth_workflow(self) -> Union[bool, None]:
-        authenticator = stauth.Authenticate(
-            self.creds["credentials"],
-            self.creds["cookie"]["name"],
-            self.creds["cookie"]["key"],
-            self.creds["cookie"]["expiry_days"],
-        )
-        name, auth_status, username = authenticator.login()
-        if auth_status:
-            return auth_status
-        elif auth_status is False:
-            st.error("Username/Password is incorrect!")
-        else:
-            st.warning("Please enter your username and password.")
-
-    def changed_selected_device(self):
-        # The current page we are on for a given device should be reset when the device changes
+    def changed_selected_device(self) -> None:
         st.session_state["currentDetection"] = 1
 
-    def select_device(self) -> str:
-        if "deviceList" not in st.session_state:
-            st.session_state["deviceList"] = self.api.get_device_list()
-        if len(st.session_state["deviceList"]) > 0:
-            return st.selectbox(
-                "Device ID",
-                st.session_state["deviceList"].keys(),
-                on_change=self.changed_selected_device,
-            )
-        else:
-            return "None"
+    def refresh_devices(self) -> None:
+        st.session_state.pop("deviceList", None)
 
-    def go_back_one(self):
+    def select_device(self) -> Optional[str]:
+        if "deviceList" not in st.session_state:
+            try:
+                st.session_state["deviceList"] = self.api.get_device_list()
+            except APIDriverError:
+                st.error(
+                    "Unable to load the device list from the API. "
+                    "Please try refreshing."
+                )
+                return None
+
+        device_map = st.session_state.get("deviceList", {})
+        if not device_map:
+            st.info("No bins with uploaded scans were found.")
+            return None
+
+        return st.selectbox(
+            "Device ID",
+            list(device_map.keys()),
+            on_change=self.changed_selected_device,
+        )
+
+    def go_back_one(self) -> None:
         st.session_state["currentDetection"] += 1
 
-    def go_forward_one(self):
+    def go_forward_one(self) -> None:
         if st.session_state["currentDetection"] > 1:
             st.session_state["currentDetection"] -= 1
 
     def display_detection(self, device_id: str) -> None:
-        # TODO: If the number of results for this given device ID is 0, do something to handle it.
         try:
             latest_detect = self.api.get_detection(
                 device_id, st.session_state["currentDetection"]
             )
-        except Exception as e:
-            st.error(
-                f"The following error occurred attemtping to retrieve detection: {e}"
-            )
-            latest_detect = None
-        if latest_detect or latest_detect != None:
-            st.write(f"#### Current Prediction: {latest_detect['date']}")
+        except APIDriverError:
+            st.error("Unable to retrieve scan data from the API.")
+            return
+
+        if latest_detect is None:
+            st.warning("No earlier scan exists for this bin.")
+            if st.session_state["currentDetection"] > 1:
+                self.go_forward_one()
+            return
+
+        st.write(f"#### Scan Capture Time: {latest_detect.get('date', 'Unknown timestamp')}")
+        nav_col1, nav_col2, _ = st.columns([1, 1, 6])
+        with nav_col1:
             st.button("Go Back One", type="primary", on_click=self.go_back_one)
-            st.button("Go Forward One", type="primary", on_click=self.go_forward_one)
-
-            col1, col2 = st.columns([2.3, 1], gap="medium")
-            with col1:
-                st.image(latest_detect["file_name"], use_column_width="auto")
-            with col2:
-                st.write("### Sensor Values:")
-
-                # Format all the data as a pandas dataframe so we can make a table out of it
-                data = {
-                    "Reading": [
-                        "Item Weight",
-                        "Total Weight",
-                        "Temperature",
-                        "Humidity",
-                        "Pressure",
-                        "Equivalent CO2",
-                        "tVOC",
-                        "Transcription",
-                    ],
-                    "Value": [
-			str(round(latest_detect["weight_delta"], 2)) + " g",
-                        str(round(latest_detect["total_weight"], 2)) + " g",
-                        str(round(latest_detect["temperature"], 2)) + " °C",
-                        str(round(latest_detect["humidity"], 2)) + " %",
-                        str(round(latest_detect["pressure"], 2)) + " kPa",
-                        str(round(latest_detect["co2_eq"], 2)) + " ppm",
-                        str(round(latest_detect["tvoc"], 2)) + " ppm",
-                        latest_detect["transcription"],
-                    ],
-                }
-
-                # Format and display the dataframe as a table, we have to use markdown to hide the index of the dataframe
-                dataFrame = pd.DataFrame(data)
-                st.markdown(
-                    dataFrame.astype(str).style.hide(axis="index").to_html(),
-                    unsafe_allow_html=True,
-                )
-                st.write(f"Commit ID: {latest_detect["commitID"]}")
-                try:
-                    if latest_detect["segmentResults"] != "null.txt":
-                        detections = self.api.get_detections(
-                            latest_detect["deviceID"], latest_detect["segmentResults"]
-                        )
-                        st.write("### Detections:")
-                        for det, conf in detections:
-                            st.write(f"{det}: {conf:,.2f}")
-                except KeyError as e:
-                    logging.error(
-                        "Error: Outdated image, failed to retrieve segmentation results"
-                    )
-        else:
-            st.error(
-                "Unable to load detection, likely tried to access an image that doesnt exist"
+        with nav_col2:
+            st.button(
+                "Go Forward One",
+                type="primary",
+                disabled=st.session_state["currentDetection"] <= 1,
+                on_click=self.go_forward_one,
             )
-            self.go_forward_one()
+
+        col1, col2 = st.columns([2.3, 1], gap="medium")
+        with col1:
+            st.image(latest_detect["image_bytes"], use_container_width=True)
+        with col2:
+            st.write("### Sensor Values:")
+
+            data = {
+                "Reading": [
+                    "Item Weight",
+                    "Total Weight",
+                    "Temperature",
+                    "Humidity",
+                    "Pressure",
+                    "Equivalent CO2",
+                    "tVOC",
+                    "Transcription",
+                ],
+                "Value": [
+                    _fmt_metric(latest_detect.get("weight_delta"), "g"),
+                    _fmt_metric(latest_detect.get("total_weight"), "g"),
+                    _fmt_metric(latest_detect.get("temperature"), "°C"),
+                    _fmt_metric(latest_detect.get("humidity"), "%"),
+                    _fmt_metric(latest_detect.get("pressure"), "kPa"),
+                    _fmt_metric(latest_detect.get("co2_eq"), "ppm"),
+                    _fmt_metric(latest_detect.get("tvoc"), "ppm"),
+                    _fmt_text(latest_detect.get("transcription")),
+                ],
+            }
+
+            data_frame = pd.DataFrame(data)
+            st.dataframe(data_frame, hide_index=True, use_container_width=True)
+
+            commit_id = latest_detect.get("commitID")
+            if commit_id:
+                st.caption(f"Commit ID: {commit_id}")
 
 
-def main():
-    # Build webpage object
-    page = StreamlitPage()
-    auth = page.run_auth_workflow()
-    if auth:
-        device_id = page.select_device()
-        if device_id != "None":
-            # Pull the actual device ID number from the map that may include aliases
-            page.display_detection(st.session_state["deviceList"][device_id])
+def main() -> None:
+    st.set_page_config(page_title="OSU Smart Compost Data Explorer", layout="wide")
+    st.write("## 🍕 OSU Food Detection Viewer")
+
+    user = require_authenticated_user()
+    if user is None:
+        st.stop()
+
+    try:
+        api = get_api_driver()
+    except RuntimeError:
+        logger.error("Failed to initialize API driver due to missing configuration.")
+        st.error(
+            "Server API configuration is incomplete. Contact an administrator."
+        )
+        st.stop()
+
+    page = StreamlitPage(api)
+
+    with st.sidebar:
+        if st.button("Refresh Data", use_container_width=True):
+            page.refresh_devices()
+            st.rerun()
+        auto_refresh = st.checkbox("Auto-refresh (10s)", value=False)
+
+    device_label = page.select_device()
+    if device_label is None:
+        return
+
+    device_id = st.session_state["deviceList"][device_label]
+
+    if auto_refresh:
+
+        @st.fragment(run_every="10s")
+        def _live_detection_fragment() -> None:
+            page.display_detection(device_id)
+
+        _live_detection_fragment()
+    else:
+        page.display_detection(device_id)
 
 
 if __name__ == "__main__":

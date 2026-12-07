@@ -1,7 +1,16 @@
 __pycache__
+**/__pycache__
 *.pyc
 *.pyo
+.pytest_cache
+tests
 .env
 .env.*
 creds.yaml
+**/creds.yaml
+secrets.toml
+**/secrets.toml
+.streamlit/secrets.toml
+.streamlit/creds.yaml
 deviceAliases.json
+**/deviceAliases.json

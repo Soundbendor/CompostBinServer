@@ -1,8 +1,10 @@
 import json
-import logging
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
+
 from src.core import security
+
+STORAGE_DIR = "/data/"
 
 router = APIRouter()
 
@@ -16,12 +18,29 @@ def get_detections(
     device_id: str,
     authenticated: bool = Depends(security.validate_request),
 ):
-    path = f"/data/{device_id}/{file_name}"
-    # Load JSON file
-    with open(path) as f:
-        data = json.loads(json.load(f))
+    path = security.resolve_safe_media_path(STORAGE_DIR, device_id, file_name)
+    if not path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Requested detections file was not found.",
+        )
+
+    try:
+        with open(path, encoding="utf-8") as f:
+            loaded = json.load(f)
+            data = json.loads(loaded) if isinstance(loaded, str) else loaded
+    except (OSError, ValueError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail="Detections file could not be parsed.",
+        ) from exc
+
+    if isinstance(data, dict):
         try:
             dets = [(k, x["confidence"]) for k, x in data.items()]
-        except AttributeError as e:
+        except (AttributeError, KeyError, TypeError):
             dets = []
+    else:
+        dets = []
+
     return {"status": True, "detections": dets}

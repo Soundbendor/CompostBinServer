@@ -19,10 +19,6 @@ services:
       - "30081:443"
       - "30080:8081"
 
-  streamlit:
-    environment:
-      - DEVMODE=1
-
 networks:
   mongoNetwork:
     ipam:

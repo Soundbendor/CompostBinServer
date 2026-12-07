@@ -2,6 +2,8 @@ import hashlib
 import hmac
 import logging
 import os
+from pathlib import Path
+import re
 import secrets
 import threading
 from time import monotonic
@@ -155,3 +157,38 @@ def validate_request(device_key: Optional[str] = Security(api_device_key)) -> bo
     raise HTTPException(
         status_code=HTTP_401_UNAUTHORIZED, detail=AUTH_REQ, headers={}
     )
+
+
+_SAFE_MEDIA_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+
+def resolve_safe_media_path(storage_dir: str, device_id: str, file_name: str) -> Path:
+    """Validate device_id and file_name and resolve strictly inside storage_dir."""
+    if (
+        not isinstance(device_id, str)
+        or not isinstance(file_name, str)
+        or not _SAFE_MEDIA_SEGMENT_RE.fullmatch(device_id)
+        or not _SAFE_MEDIA_SEGMENT_RE.fullmatch(file_name)
+        or ".." in device_id
+        or ".." in file_name
+    ):
+        raise HTTPException(
+            status_code=HTTP_400_BAD_REQUEST,
+            detail="Invalid device ID or filename.",
+        )
+
+    root = Path(storage_dir).resolve()
+    device_root = (root / device_id).resolve()
+    candidate = (device_root / file_name).resolve()
+
+    if (
+        device_root.parent != root
+        or candidate.parent != device_root
+        or not candidate.is_relative_to(root)
+    ):
+        raise HTTPException(
+            status_code=HTTP_400_BAD_REQUEST,
+            detail="Invalid device ID or filename.",
+        )
+
+    return candidate

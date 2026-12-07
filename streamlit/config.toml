@@ -1,3 +1,0 @@
-[server]
-sslCertFile = '/run/secrets/streamlitCertificate'
-sslKeyFile = '/run/secrets/streamlitSSLKey'
