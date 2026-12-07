@@ -22,6 +22,7 @@ class CompostScan(BaseModel):
     userTrigger: bool
     deviceID: Annotated[str, "rPi Serial Number"]
     commitID: Optional[Annotated[str, "Git Commit version of the current bucket"]]
+    balena_uuid: Optional[Annotated[str, "OpenBalena device UUID"]] = None
 
     @model_validator(mode="before")
     @classmethod

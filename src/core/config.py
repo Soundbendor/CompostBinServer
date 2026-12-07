@@ -24,3 +24,9 @@ BALENA_API_TIMEOUT_SECONDS: float = config(
 API_KEY_CACHE_TTL_SECONDS: float = config(
     "API_KEY_CACHE_TTL_SECONDS", cast=float, default=30.0
 )
+BALENA_READ_API_KEY: Secret = config(
+    "BALENA_READ_API_KEY", cast=Secret, default=Secret("")
+)
+BALENA_FLEET_CACHE_TTL_SECONDS: float = config(
+    "BALENA_FLEET_CACHE_TTL_SECONDS", cast=float, default=60.0
+)

@@ -16,8 +16,11 @@ RUN groupadd --gid 1000 streamlit \
     && mkdir -p /code/.streamlit
 
 COPY --chown=streamlit:streamlit auth.py /code/auth.py
+COPY --chown=streamlit:streamlit models.py /code/models.py
+COPY --chown=streamlit:streamlit ply_parser.py /code/ply_parser.py
 COPY --chown=streamlit:streamlit api_driver.py /code/api_driver.py
 COPY --chown=streamlit:streamlit streamlit.py /code/streamlit.py
+COPY --chown=streamlit:streamlit views/ /code/views/
 COPY --chown=streamlit:streamlit .streamlit/config.toml /code/.streamlit/config.toml
 
 USER streamlit

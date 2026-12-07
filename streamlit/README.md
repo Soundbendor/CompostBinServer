@@ -2,6 +2,29 @@
 
 Internal researcher console hosted at `https://bins.aidanbeery.com` (`ghcr.io/soundbendor/compostsense_web`).
 
+## Features & Views
+
+The console provides a 3-tab multimodal explorer backed by FastAPI (`/api/fleet_summary`, `/api/get_image_info`, and `/api/media/{deviceID}/{file_name}`):
+
+1. **Scan Explorer** (default):
+   - Deep-linkable scan state (`?bin=<device_id>&scan=<color_image>`), filterable by trigger type (`Lid-Triggered`, `Scheduled`, or `All Scans`) and start date, with optional **Live Demo Follow (10s)** polling.
+   - **Multimodal Visuals**: 3-Up Demo Grid (`RGB Color`, `Aligned Depth`, `Thermal IR`), full-width single-modality views, and a lazy-loaded interactive **3D Point Cloud (`.ply`)** viewer (parsed in memory via `ply_parser.py` and rendered with Plotly `Scatter3d`). Missing modalities (`404`) render gracefully without failing the view.
+   - **Full Sensor Parity**: NAU7802 mass (`weight_delta`, `total_weight`), BME688 climate (`temperature` in °C/°F, `humidity`, `pressure`), BME688 BSEC air quality (`iaq` with Bosch 0–500 band, `co2_eq`, `tvoc`), mobile ground-truth annotations (`app_annotation`), raw scan metadata, and an in-memory **Download Scan Bundle (`.zip`)** export.
+   - **Voice Audio (`.wav`) Intentionally Omitted**: The console does **not** fetch or play `.wav` audio files (`st.audio` is intentionally unused). Instead, it displays the on-device Whisper or mobile-edited `transcription` text along with its `hasCustomTranscription` provenance.
+2. **Bin Trends**: Longitudinal Plotly time-series charts for weight, climate, and gas/IAQ across up to 150 recent scans, plus a sortable scan log and CSV export.
+3. **Fleet Overview**: Fleet-wide KPI summary, bin table with naming provenance and online/BME688 calibration status, and quick jump-to-bin navigation.
+
+## OpenBalena Live Naming & Legacy Fallback
+
+Bin display names use strict **OpenBalena-first precedence** resolved by FastAPI (`GET /api/fleet_summary`) and `models.BinSummary.from_api_dict`:
+
+1. **`openbalena_live`** (Tier 1): Live OpenBalena device name matched via `balena_uuid` or the device's `RPI_SERIAL` tag (also supplies live `is_online` and `BME688_CALIBRATED_STATE` telemetry). Requires a read-only `BALENA_READ_API_KEY` configured in the server environment (`/mnt/holocron/compostsense/secrets/.env` on `lxc-compost`).
+2. **`openbalena_enrolled`** (Tier 2): Cached OpenBalena device name stored in MongoDB `api_keys` during device enrollment when the live OpenBalena directory has no match or is unreachable.
+3. **`legacy_alias`** (Tier 3 fallback): Consulted **only** when the server returns `name_source == "device_id"` (i.e., retired or pre-OpenBalena devices not registered in OpenBalena). Loaded from `/run/secrets/deviceAliases` (`deviceAliases.json`).
+4. **`device_id`**: Raw Raspberry Pi CPU serial number when neither OpenBalena nor `deviceAliases.json` provides a name.
+
+If FastAPI has not yet been upgraded to expose `/api/fleet_summary`, `APIDriver.get_fleet_summary()` transparently falls back to `GET /api/get_device_list` with `name_source="device_id"`.
+
 ## Authentication & Access Control
 
 The console uses **Streamlit Native OIDC (`st.login` / `st.user` / `st.logout`)** backed by **Google OAuth 2.0 / OIDC** and a **fail-closed email/domain allowlist** in `secrets.toml`.
@@ -38,6 +61,8 @@ The Streamlit container runs as non-root `uid=1000` (`gid=1000`), which maps to 
 - `/code/.streamlit/secrets.toml` $\leftarrow$ `/mnt/holocron/compostsense/secrets/streamlit/secrets.toml`
 - `/run/secrets/streamlitAPIKey` $\leftarrow$ `/mnt/holocron/compostsense/secrets/streamlit/.env`
 - `/run/secrets/deviceAliases` $\leftarrow$ `/mnt/holocron/compostsense/secrets/streamlit/deviceAliases.json`
+
+FastAPI reads `BALENA_READ_API_KEY` from `/mnt/holocron/compostsense/secrets/.env` to populate live OpenBalena device names, online status, and BME688 calibration tags for `/api/fleet_summary`.
 
 On `lxc-compost`:
 
@@ -81,6 +106,10 @@ streamlit run streamlit/streamlit.py
 pytest -v streamlit/tests/
 ```
 
-## Shelved Feature: Automated CV Segmentation Masks
+## Shelved Feature: Automated CV Segmentation Masks (`views/overlays.py`)
 
-Automated CV segmentation overlay (`segmentImage` / `segmentResults` / `/api/get_detections`) is currently shelved while the automated CV inference pipeline is offline. The viewer always displays the canonical `colorImage` captured by the bin. When the future CV pipeline (`FoodWasteDetect` or successor) is ready, store structured per-instance predictions (`label`, `waste_type`, `confidence`, `model_version`, and normalized polygon or COCO RLE masks) alongside raw `colorImage` so overlays can be toggled dynamically without mutating raw RGB media.
+Automated CV segmentation overlay (`segmentImage` / `segmentResults` / `/api/get_detections`) is currently shelved while the external CV inference service is offline. The viewer always displays the canonical `colorImage` captured by the bin, and `views/overlays.py` exposes the reserved integration seam:
+
+- **`ENABLE_CV_SEGMENTATION = False`**: Feature flag keeping overlay compositing disabled until the successor CV pipeline (`FoodWasteDetect`) is deployed.
+- **`SegmentationMask` dataclass**: Typed per-instance prediction contract (`label`, `waste_type`, `confidence`, `model_version`, plus normalized polygon coordinates or COCO RLE mask payloads) stored independently from raw `colorImage` media.
+- **`render_segmentation_overlay(...)`**: Currently a no-op returning the untouched raw image; once enabled, it will dynamically composite vector/RLE masks on top of `colorImage` without mutating captured RGB data or relying on pre-baked `segmentImage_*.jpg` files.

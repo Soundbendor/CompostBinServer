@@ -1,11 +1,17 @@
-import logging
-from typing import Any, Optional
+"""Streamlit entrypoint for the OSU Smart Compost Data Explorer."""
 
-import pandas as pd
+import logging
+from typing import Optional
+
 import streamlit as st
 
 from api_driver import APIDriver, APIDriverError
 from auth import require_authenticated_user
+from models import BinSummary, ScanPage, ScanRecord
+from views.fleet_overview import render_fleet_overview
+from views.scan_explorer import render_scan_explorer
+from views.sidebar import render_sidebar
+from views.trends import render_trends
 
 logger = logging.getLogger(__name__)
 
@@ -16,125 +22,67 @@ def get_api_driver() -> APIDriver:
     return APIDriver()
 
 
-def _fmt_metric(value: Any, unit: str) -> str:
-    if value is None:
-        return "N/A"
+@st.cache_data(ttl=30, max_entries=64)
+def cached_fleet_summary(_api: APIDriver) -> list[BinSummary]:
+    """Fetch and briefly cache fleet device summaries."""
+    return _api.get_fleet_summary()
+
+
+@st.cache_data(ttl=30, max_entries=64)
+def cached_scan_page(
+    _api: APIDriver,
+    device_id: str,
+    page: int = 1,
+    size: int = 50,
+    after_date: str = "2023-01-01",
+    after_time: str = "00:00:00",
+) -> ScanPage:
+    """Fetch and briefly cache a paginated page of scans for a bin."""
+    return _api.get_scan_page(
+        device_id,
+        page=page,
+        size=size,
+        after_date=after_date,
+        after_time=after_time,
+    )
+
+
+@st.cache_data(ttl=600, max_entries=128)
+def cached_media_bytes(
+    _api: APIDriver,
+    device_id: str,
+    filename: str,
+) -> Optional[bytes]:
+    """Fetch and cache immutable scan media bytes (returns None on 404)."""
+    return _api.get_media_bytes(device_id, filename)
+
+
+def _read_query_param(name: str) -> Optional[str]:
     try:
-        return f"{round(float(value), 2)} {unit}"
-    except (TypeError, ValueError):
-        return "N/A"
+        value = st.query_params.get(name)
+    except Exception:
+        return None
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return None
 
 
-def _fmt_text(value: Any) -> str:
-    if value is None:
-        return "N/A"
-    text = str(value).strip()
-    return text if text else "N/A"
-
-
-class StreamlitPage:
-    def __init__(self, api: APIDriver) -> None:
-        self.api = api
-        if "currentDetection" not in st.session_state:
-            st.session_state["currentDetection"] = 1
-
-    def changed_selected_device(self) -> None:
-        st.session_state["currentDetection"] = 1
-
-    def refresh_devices(self) -> None:
-        st.session_state.pop("deviceList", None)
-
-    def select_device(self) -> Optional[str]:
-        if "deviceList" not in st.session_state:
-            try:
-                st.session_state["deviceList"] = self.api.get_device_list()
-            except APIDriverError:
-                st.error(
-                    "Unable to load the device list from the API. "
-                    "Please try refreshing."
-                )
-                return None
-
-        device_map = st.session_state.get("deviceList", {})
-        if not device_map:
-            st.info("No bins with uploaded scans were found.")
-            return None
-
-        return st.selectbox(
-            "Device ID",
-            list(device_map.keys()),
-            on_change=self.changed_selected_device,
-        )
-
-    def go_back_one(self) -> None:
-        st.session_state["currentDetection"] += 1
-
-    def go_forward_one(self) -> None:
-        if st.session_state["currentDetection"] > 1:
-            st.session_state["currentDetection"] -= 1
-
-    def display_detection(self, device_id: str) -> None:
-        try:
-            latest_detect = self.api.get_detection(
-                device_id, st.session_state["currentDetection"]
-            )
-        except APIDriverError:
-            st.error("Unable to retrieve scan data from the API.")
-            return
-
-        if latest_detect is None:
-            st.warning("No earlier scan exists for this bin.")
-            if st.session_state["currentDetection"] > 1:
-                self.go_forward_one()
-            return
-
-        st.write(f"#### Scan Capture Time: {latest_detect.get('date', 'Unknown timestamp')}")
-        nav_col1, nav_col2, _ = st.columns([1, 1, 6])
-        with nav_col1:
-            st.button("Go Back One", type="primary", on_click=self.go_back_one)
-        with nav_col2:
-            st.button(
-                "Go Forward One",
-                type="primary",
-                disabled=st.session_state["currentDetection"] <= 1,
-                on_click=self.go_forward_one,
-            )
-
-        col1, col2 = st.columns([2.3, 1], gap="medium")
-        with col1:
-            st.image(latest_detect["image_bytes"], use_container_width=True)
-        with col2:
-            st.write("### Sensor Values:")
-
-            data = {
-                "Reading": [
-                    "Item Weight",
-                    "Total Weight",
-                    "Temperature",
-                    "Humidity",
-                    "Pressure",
-                    "Equivalent CO2",
-                    "tVOC",
-                    "Transcription",
-                ],
-                "Value": [
-                    _fmt_metric(latest_detect.get("weight_delta"), "g"),
-                    _fmt_metric(latest_detect.get("total_weight"), "g"),
-                    _fmt_metric(latest_detect.get("temperature"), "°C"),
-                    _fmt_metric(latest_detect.get("humidity"), "%"),
-                    _fmt_metric(latest_detect.get("pressure"), "kPa"),
-                    _fmt_metric(latest_detect.get("co2_eq"), "ppm"),
-                    _fmt_metric(latest_detect.get("tvoc"), "ppm"),
-                    _fmt_text(latest_detect.get("transcription")),
-                ],
-            }
-
-            data_frame = pd.DataFrame(data)
-            st.dataframe(data_frame, hide_index=True, use_container_width=True)
-
-            commit_id = latest_detect.get("commitID")
-            if commit_id:
-                st.caption(f"Commit ID: {commit_id}")
+def _sync_query_params(
+    device_id: Optional[str],
+    scan_color_image: Optional[str],
+) -> None:
+    try:
+        if device_id:
+            if st.query_params.get("bin") != device_id:
+                st.query_params["bin"] = device_id
+        if scan_color_image:
+            if st.query_params.get("scan") != scan_color_image:
+                st.query_params["scan"] = scan_color_image
+        elif "scan" in st.query_params:
+            del st.query_params["scan"]
+    except Exception:
+        # Query parameter updates may be unavailable inside isolated fragment reruns.
+        pass
 
 
 def main() -> None:
@@ -144,7 +92,7 @@ def main() -> None:
     if user is None:
         st.stop()
 
-    st.write("## 🍕 OSU Food Detection Viewer")
+    st.title("OSU Smart Compost Data Explorer")
 
     try:
         api = get_api_driver()
@@ -155,29 +103,107 @@ def main() -> None:
         )
         st.stop()
 
-    page = StreamlitPage(api)
+    initial_bin = _read_query_param("bin")
+    initial_scan = _read_query_param("scan")
 
-    with st.sidebar:
-        if st.button("Refresh Data", use_container_width=True):
-            page.refresh_devices()
-            st.rerun()
-        auto_refresh = st.checkbox("Auto-refresh (10s)", value=False)
+    try:
+        bins = cached_fleet_summary(api)
+    except APIDriverError:
+        st.error(
+            "Unable to load the fleet summary from the API. Please try refreshing."
+        )
+        bins = []
 
-    device_label = page.select_device()
-    if device_label is None:
-        return
+    sidebar_state = render_sidebar(bins, initial_bin_id=initial_bin)
 
-    device_id = st.session_state["deviceList"][device_label]
+    def _fetch_cached_page(
+        device_id: str,
+        page: int,
+        size: int,
+        after_date: str,
+        after_time: str,
+    ) -> ScanPage:
+        return cached_scan_page(
+            api,
+            device_id,
+            page=page,
+            size=size,
+            after_date=after_date,
+            after_time=after_time,
+        )
 
-    if auto_refresh:
+    def _fetch_live_page(
+        device_id: str,
+        page: int,
+        size: int,
+        after_date: str,
+        after_time: str,
+    ) -> ScanPage:
+        return api.get_scan_page(
+            device_id,
+            page=page,
+            size=size,
+            after_date=after_date,
+            after_time=after_time,
+        )
 
-        @st.fragment(run_every="10s")
-        def _live_detection_fragment() -> None:
-            page.display_detection(device_id)
+    def _fetch_media(device_id: str, filename: str) -> Optional[bytes]:
+        return cached_media_bytes(api, device_id, filename)
 
-        _live_detection_fragment()
-    else:
-        page.display_detection(device_id)
+    def _build_bundle(device_id: str, scan: ScanRecord) -> bytes:
+        return api.build_scan_bundle_zip(device_id, scan)
+
+    def _jump_to_bin(target_device_id: str) -> None:
+        st.session_state["pending_bin_id"] = target_device_id
+        st.rerun()
+
+    tab_explorer, tab_trends, tab_fleet = st.tabs(
+        ["Scan Explorer", "Bin Trends", "Fleet Overview"]
+    )
+
+    with tab_explorer:
+        if sidebar_state.selected_bin is None:
+            st.info("Select a bin from the sidebar once scans have been uploaded.")
+        elif sidebar_state.live_follow:
+
+            @st.fragment(run_every="10s")
+            def _live_scan_explorer_fragment() -> None:
+                active_scan = render_scan_explorer(
+                    sidebar_state.selected_bin,
+                    sidebar_state.tz_name,
+                    _fetch_live_page,
+                    _fetch_media,
+                    _build_bundle,
+                    initial_scan_image=initial_scan,
+                    live_follow=True,
+                )
+                _sync_query_params(sidebar_state.selected_bin.device_id, active_scan)
+
+            _live_scan_explorer_fragment()
+        else:
+            active_scan = render_scan_explorer(
+                sidebar_state.selected_bin,
+                sidebar_state.tz_name,
+                _fetch_cached_page,
+                _fetch_media,
+                _build_bundle,
+                initial_scan_image=initial_scan,
+                live_follow=False,
+            )
+            _sync_query_params(sidebar_state.selected_bin.device_id, active_scan)
+
+    with tab_trends:
+        if sidebar_state.selected_bin is None:
+            st.info("Select a bin from the sidebar to inspect longitudinal trends.")
+        else:
+            render_trends(
+                sidebar_state.selected_bin,
+                sidebar_state.tz_name,
+                _fetch_cached_page,
+            )
+
+    with tab_fleet:
+        render_fleet_overview(bins, sidebar_state.tz_name, _jump_to_bin)
 
 
 if __name__ == "__main__":
