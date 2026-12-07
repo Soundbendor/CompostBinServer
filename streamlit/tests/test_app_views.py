@@ -523,3 +523,23 @@ def test_shelved_segmentation_overlay_is_noop():
     )
     assert render_segmentation_overlay(raw, [mask]) == raw
     assert render_segmentation_overlay(raw, [mask], enabled=True) == raw
+
+
+def test_trend_charts_use_transparent_legends_for_dark_and_light_theme_contrast():
+    from views.trends import (
+        _build_climate_chart,
+        _build_gas_chart,
+        _build_trends_dataframe,
+        _build_weight_chart,
+    )
+
+    now = datetime.now(timezone.utc)
+    df = _build_trends_dataframe(
+        [_sample_scan(capture_dt=now - timedelta(hours=1), created_dt=now)],
+        "America/Los_Angeles",
+    )
+    for builder in (_build_weight_chart, _build_climate_chart, _build_gas_chart):
+        fig = builder(df)
+        assert fig.layout.legend.bgcolor == "rgba(0,0,0,0)"
+        assert fig.layout.paper_bgcolor == "rgba(0,0,0,0)"
+        assert fig.layout.plot_bgcolor == "rgba(0,0,0,0)"

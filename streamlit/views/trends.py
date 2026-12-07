@@ -79,6 +79,17 @@ def _build_trends_dataframe(scans: list[ScanRecord], tz_name: str) -> pd.DataFra
     return df
 
 
+_TRANSPARENT_LEGEND = dict(
+    orientation="h",
+    yanchor="bottom",
+    y=1.02,
+    xanchor="right",
+    x=1,
+    bgcolor="rgba(0,0,0,0)",
+    borderwidth=0,
+)
+
+
 def _build_weight_chart(df: pd.DataFrame) -> go.Figure:
     fig = make_subplots(specs=[[{"secondary_y": True}]])
     fig.add_trace(
@@ -87,8 +98,8 @@ def _build_weight_chart(df: pd.DataFrame) -> go.Figure:
             y=df["Total Weight (g)"],
             mode="lines+markers",
             name="Total Weight (g)",
-            line=dict(width=2.5),
-            marker=dict(size=5),
+            line=dict(width=2.5, color="#38BDF8"),
+            marker=dict(size=5, color="#38BDF8"),
         ),
         secondary_y=False,
     )
@@ -97,7 +108,8 @@ def _build_weight_chart(df: pd.DataFrame) -> go.Figure:
             x=df["timestamp"],
             y=df["Item Weight Δ (g)"],
             name="Item Weight Δ (g)",
-            opacity=0.45,
+            marker=dict(color="#F59E0B"),
+            opacity=0.65,
         ),
         secondary_y=True,
     )
@@ -105,8 +117,10 @@ def _build_weight_chart(df: pd.DataFrame) -> go.Figure:
         title="Mass & Item Deposits Over Time (NAU7802)",
         hovermode="x unified",
         height=340,
-        margin=dict(l=10, r=10, t=45, b=10),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        margin=dict(l=10, r=10, t=55, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        legend=_TRANSPARENT_LEGEND,
     )
     fig.update_yaxes(title_text="Total Weight (g)", secondary_y=False)
     fig.update_yaxes(title_text="Item Weight Δ (g)", secondary_y=True)
@@ -121,8 +135,8 @@ def _build_climate_chart(df: pd.DataFrame) -> go.Figure:
             y=df["Temperature (°C)"],
             mode="lines+markers",
             name="Temperature (°C)",
-            line=dict(width=2.5),
-            marker=dict(size=5),
+            line=dict(width=2.5, color="#F97316"),
+            marker=dict(size=5, color="#F97316"),
         ),
         secondary_y=False,
     )
@@ -132,8 +146,8 @@ def _build_climate_chart(df: pd.DataFrame) -> go.Figure:
             y=df["Humidity (% RH)"],
             mode="lines+markers",
             name="Humidity (% RH)",
-            line=dict(width=2.5, dash="dot"),
-            marker=dict(size=5),
+            line=dict(width=2.5, dash="dot", color="#38BDF8"),
+            marker=dict(size=5, color="#38BDF8"),
         ),
         secondary_y=True,
     )
@@ -141,8 +155,10 @@ def _build_climate_chart(df: pd.DataFrame) -> go.Figure:
         title="Bin Microclimate Over Time (BME688)",
         hovermode="x unified",
         height=340,
-        margin=dict(l=10, r=10, t=45, b=10),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        margin=dict(l=10, r=10, t=55, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        legend=_TRANSPARENT_LEGEND,
     )
     fig.update_yaxes(title_text="Temperature (°C)", secondary_y=False)
     fig.update_yaxes(title_text="Humidity (% RH)", secondary_y=True)
@@ -163,8 +179,8 @@ def _build_gas_chart(df: pd.DataFrame) -> go.Figure:
             y=df["IAQ"],
             mode="lines+markers",
             name="IAQ Index (0–500)",
-            line=dict(width=2.5),
-            marker=dict(size=5),
+            line=dict(width=2.5, color="#A855F7"),
+            marker=dict(size=5, color="#A855F7"),
         ),
         row=1,
         col=1,
@@ -176,8 +192,8 @@ def _build_gas_chart(df: pd.DataFrame) -> go.Figure:
             y=df["bVOC-eq (ppm)"],
             mode="lines+markers",
             name="bVOC-eq (ppm)",
-            line=dict(width=2, dash="dash"),
-            marker=dict(size=5),
+            line=dict(width=2, dash="dash", color="#22C55E"),
+            marker=dict(size=5, color="#22C55E"),
         ),
         row=1,
         col=1,
@@ -189,8 +205,8 @@ def _build_gas_chart(df: pd.DataFrame) -> go.Figure:
             y=df["CO₂-eq (ppm)"],
             mode="lines+markers",
             name="CO₂-eq (ppm)",
-            line=dict(width=2.5),
-            marker=dict(size=5),
+            line=dict(width=2.5, color="#38BDF8"),
+            marker=dict(size=5, color="#38BDF8"),
         ),
         row=2,
         col=1,
@@ -199,8 +215,10 @@ def _build_gas_chart(df: pd.DataFrame) -> go.Figure:
         title="Air Quality & Gas Telemetry Over Time (BME688 BSEC)",
         hovermode="x unified",
         height=440,
-        margin=dict(l=10, r=10, t=45, b=10),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        margin=dict(l=10, r=10, t=55, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        legend=_TRANSPARENT_LEGEND,
     )
     fig.update_yaxes(title_text="IAQ", row=1, col=1, secondary_y=False)
     fig.update_yaxes(title_text="bVOC-eq (ppm)", row=1, col=1, secondary_y=True)
