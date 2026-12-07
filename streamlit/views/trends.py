@@ -16,14 +16,6 @@ MAX_TREND_SCANS = 150
 TREND_PAGE_SIZE = 50
 
 
-def _trigger_label(user_trigger: Optional[bool]) -> str:
-    if user_trigger is True:
-        return "Lid-Triggered"
-    if user_trigger is False:
-        return "Scheduled"
-    return "Legacy"
-
-
 def _fetch_recent_scans(
     device_id: str,
     fetch_scan_page: Callable[[str, int, int, str, str], ScanPage],
@@ -58,7 +50,6 @@ def _build_trends_dataframe(scans: list[ScanRecord], tz_name: str) -> pd.DataFra
             {
                 "timestamp": ts_local,
                 "Timestamp": format_timestamp(ts_utc, tz_name),
-                "Trigger": _trigger_label(scan.user_trigger),
                 "Total Weight (g)": scan.total_weight,
                 "Item Weight Δ (g)": scan.weight_delta,
                 "Temperature (°C)": scan.temperature,
@@ -152,7 +143,7 @@ def _build_climate_chart(df: pd.DataFrame) -> go.Figure:
         secondary_y=True,
     )
     fig.update_layout(
-        title="Bin Microclimate Over Time (BME688)",
+        title="Bin Temperature Over Time",
         hovermode="x unified",
         height=340,
         margin=dict(l=10, r=10, t=55, b=10),
@@ -212,7 +203,7 @@ def _build_gas_chart(df: pd.DataFrame) -> go.Figure:
         col=1,
     )
     fig.update_layout(
-        title="Air Quality & Gas Telemetry Over Time (BME688 BSEC)",
+        title="Air Quality Over Time",
         hovermode="x unified",
         height=440,
         margin=dict(l=10, r=10, t=55, b=10),
@@ -262,7 +253,6 @@ def render_trends(
     st.subheader("Recent Scan Log")
     display_columns = [
         "Timestamp",
-        "Trigger",
         "Item Weight Δ (g)",
         "Total Weight (g)",
         "Temperature (°C)",

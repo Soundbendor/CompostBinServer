@@ -25,9 +25,9 @@ from views.overlays import render_segmentation_overlay
 EXPLORER_PAGE_SIZE = 50
 TRIGGER_OPTIONS = ("All Scans", "Lid-Triggered", "Scheduled")
 VIEW_MODES = (
-    "3-Up Demo Grid",
+    "Grid View",
     "RGB Color",
-    "Aligned Depth",
+    "Depth",
     "Thermal IR",
     "3D Point Cloud (.ply)",
 )
@@ -162,7 +162,7 @@ def _render_visual_column(
         key="explorer_view_mode",
     )
 
-    if view_mode == "3-Up Demo Grid":
+    if view_mode == "Grid View":
         rgb_bytes, rgb_err = _safe_fetch_media(
             fetch_media_bytes, device_id, scan.color_image
         )
@@ -183,8 +183,8 @@ def _render_visual_column(
             )
         with c2:
             _render_image_card(
-                "Aligned Depth",
-                "Aligned Depth Jet Colormap",
+                "Depth",
+                "Depth Jet Colormap",
                 depth_bytes,
                 depth_err,
             )
@@ -210,13 +210,13 @@ def _render_visual_column(
         )
         return
 
-    if view_mode == "Aligned Depth":
+    if view_mode == "Depth":
         depth_bytes, depth_err = _safe_fetch_media(
             fetch_media_bytes, device_id, scan.depth_image
         )
         _render_image_card(
-            "Aligned Depth",
-            "Aligned Depth Jet Colormap",
+            "Depth",
+            "Depth Jet Colormap",
             depth_bytes,
             depth_err,
         )
@@ -606,39 +606,12 @@ def render_scan_explorer(
             st.session_state["explorer_follow_latest"] = False
 
     if total_pages > 1:
-        nav_cols = st.columns([1.1, 1.1, 2.2, 1.2, 1.1], vertical_alignment="center")
-        c_latest, c_newer, c_pos, c_page, c_older = nav_cols
+        nav_cols = st.columns([1.2, 1.1, 2.2, 1.1, 1.1], vertical_alignment="center")
+        c_page, c_older, c_pos, c_newer, c_latest = nav_cols
     else:
-        nav_cols = st.columns([1.1, 1.1, 3.4, 1.1], vertical_alignment="center")
-        c_latest, c_newer, c_pos, c_older = nav_cols
+        nav_cols = st.columns([1.1, 3.4, 1.1, 1.1], vertical_alignment="center")
+        c_older, c_pos, c_newer, c_latest = nav_cols
         c_page = None
-
-    with c_latest:
-        st.button(
-            "⏮ Latest",
-            disabled=at_latest,
-            width="stretch",
-            on_click=_go_latest,
-            key="nav_latest_btn",
-        )
-    with c_newer:
-        st.button(
-            "◀ Newer",
-            disabled=at_latest,
-            width="stretch",
-            on_click=_go_newer,
-            key="nav_newer_btn",
-        )
-    with c_pos:
-        if trigger_filter == "All Scans":
-            global_k = (current_page - 1) * scan_page.size + active_index + 1
-            global_n = max(scan_page.total, len(filtered_items))
-            st.markdown(f"**Scan {global_k:,} of {global_n:,}**")
-        else:
-            st.markdown(
-                f"**Scan {active_index + 1:,} of {len(filtered_items):,}** "
-                f"({trigger_filter} · page {current_page}/{total_pages})"
-            )
 
     if c_page is not None:
         with c_page:
@@ -663,11 +636,44 @@ def render_scan_explorer(
 
     with c_older:
         st.button(
-            "Older ▶",
+            "◀ Older",
             disabled=at_oldest,
             width="stretch",
             on_click=_go_older,
             key="nav_older_btn",
+        )
+
+    with c_pos:
+        if trigger_filter == "All Scans":
+            global_k = (current_page - 1) * scan_page.size + active_index + 1
+            global_n = max(scan_page.total, len(filtered_items))
+            st.markdown(
+                f"**Scan {global_k:,} of {global_n:,}**",
+                text_alignment="center",
+            )
+        else:
+            st.markdown(
+                f"**Scan {active_index + 1:,} of {len(filtered_items):,}** "
+                f"({trigger_filter} · page {current_page}/{total_pages})",
+                text_alignment="center",
+            )
+
+    with c_newer:
+        st.button(
+            "Newer ▶",
+            disabled=at_latest,
+            width="stretch",
+            on_click=_go_newer,
+            key="nav_newer_btn",
+        )
+
+    with c_latest:
+        st.button(
+            "Newest ⏭",
+            disabled=at_latest,
+            width="stretch",
+            on_click=_go_latest,
+            key="nav_latest_btn",
         )
 
     st.divider()
@@ -677,18 +683,9 @@ def render_scan_explorer(
     with hdr_left:
         st.subheader(selected_bin.display_name)
         capture_local = format_timestamp(scan.capture_time_utc, tz_name)
-        capture_utc = format_timestamp(scan.capture_time_utc, "UTC")
-        if tz_name != "UTC" and scan.capture_time_utc is not None:
-            st.markdown(f"**Captured:** {capture_local}")
-            st.caption(f"UTC: {capture_utc}")
-        else:
-            st.markdown(f"**Captured:** {capture_local}")
+        st.markdown(f"**Captured:** {capture_local}")
 
-        badge_parts = [f"Trigger: {_trigger_badge_text(scan.user_trigger)}"]
-        if scan.created_at is not None:
-            badge_parts.append(
-                f"Ingested: {format_timestamp(scan.created_at, tz_name)}"
-            )
+        badge_parts: list[str] = []
         delay_min = compute_upload_delay_minutes(scan.capture_time_utc, scan.created_at)
         if delay_min is not None and delay_min > 5.0:
             badge_parts.append(_format_delay_badge(delay_min))
@@ -702,7 +699,8 @@ def render_scan_explorer(
             summary_text = str(ann_summary.get("summary_text") or "Annotated")
             badge_parts.append(f"Ground Truth: {summary_text}")
 
-        st.caption(" · ".join(badge_parts))
+        if badge_parts:
+            st.caption(" · ".join(badge_parts))
 
     with hdr_right:
         _render_bundle_download(device_id, scan, build_bundle_zip)

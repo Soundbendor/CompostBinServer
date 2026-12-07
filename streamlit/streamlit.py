@@ -1,6 +1,7 @@
 """Streamlit entrypoint for the OSU Smart Compost Data Explorer."""
 
 import logging
+from pathlib import Path
 from typing import Optional
 
 import streamlit as st
@@ -14,6 +15,8 @@ from views.sidebar import render_sidebar
 from views.trends import render_trends
 
 logger = logging.getLogger(__name__)
+LOGO_PATH = Path(__file__).resolve().parent / "assets" / "soundbendor_logo_darkBG.png"
+VIEW_OPTIONS = ("Scan Explorer", "Bin Trends", "Fleet Overview")
 
 
 @st.cache_resource
@@ -87,6 +90,8 @@ def _sync_query_params(
 
 def main() -> None:
     st.set_page_config(page_title="OSU Smart Compost Data Explorer", layout="wide")
+    if LOGO_PATH.is_file():
+        st.logo(str(LOGO_PATH), size="large")
 
     user = require_authenticated_user()
     if user is None:
@@ -155,13 +160,36 @@ def main() -> None:
 
     def _jump_to_bin(target_device_id: str) -> None:
         st.session_state["pending_bin_id"] = target_device_id
+        st.session_state["pending_active_view"] = "Scan Explorer"
+        st.session_state["fleet_table_version"] = (
+            int(st.session_state.get("fleet_table_version", 0)) + 1
+        )
         st.rerun()
 
-    tab_explorer, tab_trends, tab_fleet = st.tabs(
-        ["Scan Explorer", "Bin Trends", "Fleet Overview"]
-    )
+    pending_view = st.session_state.pop("pending_active_view", None)
+    if pending_view in VIEW_OPTIONS:
+        st.session_state["active_view_tab"] = pending_view
+    elif st.session_state.get("active_view_tab") not in VIEW_OPTIONS:
+        st.session_state["active_view_tab"] = st.session_state.get(
+            "last_active_view", "Scan Explorer"
+        )
 
-    with tab_explorer:
+    selected_view = st.segmented_control(
+        "Console View",
+        options=list(VIEW_OPTIONS),
+        selection_mode="single",
+        key="active_view_tab",
+        label_visibility="collapsed",
+    )
+    active_view = (
+        selected_view
+        if selected_view in VIEW_OPTIONS
+        else st.session_state.get("last_active_view", "Scan Explorer")
+    )
+    st.session_state["last_active_view"] = active_view
+    st.divider()
+
+    if active_view == "Scan Explorer":
         if sidebar_state.selected_bin is None:
             st.info("Select a bin from the sidebar once scans have been uploaded.")
         elif sidebar_state.live_follow:
@@ -191,8 +219,7 @@ def main() -> None:
                 live_follow=False,
             )
             _sync_query_params(sidebar_state.selected_bin.device_id, active_scan)
-
-    with tab_trends:
+    elif active_view == "Bin Trends":
         if sidebar_state.selected_bin is None:
             st.info("Select a bin from the sidebar to inspect longitudinal trends.")
         else:
@@ -201,8 +228,7 @@ def main() -> None:
                 sidebar_state.tz_name,
                 _fetch_cached_page,
             )
-
-    with tab_fleet:
+    else:
         render_fleet_overview(bins, sidebar_state.tz_name, _jump_to_bin)
 
 

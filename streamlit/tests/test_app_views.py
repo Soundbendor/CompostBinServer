@@ -262,9 +262,8 @@ def test_authenticated_three_tab_render_lazy_ply_and_no_wav_fetch(monkeypatch):
     at = _run_authenticated_app(monkeypatch, fake_api)
     assert not at.exception
 
-    # All 3 top-level tabs rendered
-    tab_labels = [t.label for t in at.tabs]
-    assert tab_labels == ["Scan Explorer", "Bin Trends", "Fleet Overview"]
+    # Top-level view switcher defaults to Scan Explorer
+    assert at.session_state["active_view_tab"] == "Scan Explorer"
 
     # Sidebar shows OpenBalena provenance, online + BME688 status, serial, scan count
     sidebar_captions = [c.value for c in at.sidebar.caption]
@@ -272,7 +271,7 @@ def test_authenticated_three_tab_render_lazy_ply_and_no_wav_fetch(monkeypatch):
     assert any("Source: OpenBalena" in text for text in sidebar_captions)
     assert any("Online" in text and "BME688: calibrated" in text for text in sidebar_captions)
 
-    # Full sensor parity metrics rendered
+    # Full sensor parity metrics rendered in Scan Explorer
     metric_labels = {m.label for m in at.metric}
     assert {
         "Item Weight (Δ)",
@@ -283,27 +282,41 @@ def test_authenticated_three_tab_render_lazy_ply_and_no_wav_fetch(monkeypatch):
         "IAQ Index",
         "Equivalent CO₂",
         "bVOC-eq / tVOC",
-        "Total Bins",
-        "Active Last 7d",
-        "Total Scans",
-        "OpenBalena-Managed Bins",
     }.issubset(metric_labels)
 
-    # Transcription & provenance displayed; .wav NEVER fetched
+    # Renamed view modes ("Grid View", "Depth") & navigation button order (Older -> Newer -> Newest)
+    mode_radio = next(r for r in at.radio if r.key == "explorer_view_mode")
+    assert mode_radio.options == [
+        "Grid View",
+        "RGB Color",
+        "Depth",
+        "Thermal IR",
+        "3D Point Cloud (.ply)",
+    ]
+    nav_buttons = [
+        b.label
+        for b in at.button
+        if b.key in ("nav_older_btn", "nav_newer_btn", "nav_latest_btn")
+    ]
+    assert nav_buttons == ["◀ Older", "Newer ▶", "Newest ⏭"]
+
+    # Header omits Trigger:, UTC:, and Ingested: captions; .wav NEVER fetched
     all_markdown = [m.value for m in at.markdown]
     all_captions = [c.value for c in at.caption]
     assert any("Two banana peels and coffee grounds" in m for m in all_markdown)
     assert any("On-Device Whisper" in c for c in all_captions)
+    assert not any("Trigger:" in c for c in all_captions)
+    assert not any(c.startswith("UTC:") for c in all_captions)
+    assert not any("Ingested:" in c for c in all_captions)
     assert not any(fname.endswith(".wav") for _, fname in fake_api.requested_media)
 
-    # Lazy PLY: topology_map NOT fetched in default 3-Up Demo Grid mode
+    # Lazy PLY: topology_map NOT fetched in default Grid View mode
     assert not any(fname.endswith(".ply") for _, fname in fake_api.requested_media)
 
     # Bundle ZIP NOT fetched until user clicks the button
     assert fake_api.bundle_requests == []
 
     # Switch to 3D Point Cloud (.ply) mode -> lazily fetches PLY and renders cleanly
-    mode_radio = next(r for r in at.radio if r.key == "explorer_view_mode")
     mode_radio.set_value("3D Point Cloud (.ply)").run(timeout=15)
     assert not at.exception
     assert any(fname.endswith(".ply") for _, fname in fake_api.requested_media)
@@ -330,6 +343,30 @@ def test_authenticated_three_tab_render_lazy_ply_and_no_wav_fetch(monkeypatch):
     assert fake_api.bundle_requests == [
         (openbalena_bin.device_id, scan_older.color_image)
     ]
+
+    # Switch to Bin Trends view -> verify Scan Log has no "Trigger" column
+    at.session_state["pending_active_view"] = "Bin Trends"
+    at.run(timeout=15)
+    assert not at.exception
+    assert at.session_state["active_view_tab"] == "Bin Trends"
+    assert len(at.dataframe) == 1
+    assert "Trigger" not in list(at.dataframe[0].value.columns)
+
+    # Switch to Fleet Overview view -> verify KPIs, no "Source" column, no Jump dropdown
+    at.session_state["pending_active_view"] = "Fleet Overview"
+    at.run(timeout=15)
+    assert not at.exception
+    assert at.session_state["active_view_tab"] == "Fleet Overview"
+    fleet_metrics = {m.label for m in at.metric}
+    assert {
+        "Total Bins",
+        "Active Last 7d",
+        "Total Scans",
+        "OpenBalena-Managed Bins",
+    }.issubset(fleet_metrics)
+    assert len(at.dataframe) == 1
+    assert "Source" not in list(at.dataframe[0].value.columns)
+    assert not any(s.key == "fleet_jump_bin_select" for s in at.selectbox)
 
 
 def test_query_param_deep_link_and_fleet_jump_and_live_follow(monkeypatch):
@@ -408,12 +445,26 @@ def test_query_param_deep_link_and_fleet_jump_and_live_follow(monkeypatch):
     assert _qp_val(at.query_params["bin"]) == bin_a.device_id
     assert _qp_val(at.query_params["scan"]) == scan_a2.color_image
 
-    # Jump to Beta Bin from Fleet Overview
-    jump_select = next(s for s in at.selectbox if s.key == "fleet_jump_bin_select")
-    jump_select.set_value(bin_b.device_id)
-    jump_btn = next(b for b in at.button if b.key == "fleet_jump_bin_button")
-    jump_btn.click().run(timeout=15)
+    # Switch to Fleet Overview and simulate clicking row 1 (Beta Bin) -> jumps to Scan Explorer
+    import views.fleet_overview as fleet_overview_module
+
+    orig_dataframe = fleet_overview_module.st.dataframe
+    click_triggered = {"done": False}
+
+    def _selecting_dataframe(*args: Any, **kwargs: Any) -> Any:
+        result = orig_dataframe(*args, **kwargs)
+        if not click_triggered["done"] and str(kwargs.get("key", "")).startswith(
+            "fleet_overview_table_"
+        ):
+            click_triggered["done"] = True
+            return {"selection": {"rows": [1], "columns": []}}
+        return result
+
+    monkeypatch.setattr(fleet_overview_module.st, "dataframe", _selecting_dataframe)
+    at.session_state["pending_active_view"] = "Fleet Overview"
+    at.run(timeout=15)
     assert not at.exception
+    assert at.session_state["active_view_tab"] == "Scan Explorer"
     assert any("Second bin lettuce leaves" in m.value for m in at.markdown)
     assert any("Source: Unaliased" in c.value for c in at.sidebar.caption)
     assert _qp_val(at.query_params["bin"]) == bin_b.device_id
@@ -543,3 +594,9 @@ def test_trend_charts_use_transparent_legends_for_dark_and_light_theme_contrast(
         assert fig.layout.legend.bgcolor == "rgba(0,0,0,0)"
         assert fig.layout.paper_bgcolor == "rgba(0,0,0,0)"
         assert fig.layout.plot_bgcolor == "rgba(0,0,0,0)"
+
+    assert _build_climate_chart(df).layout.title.text == "Bin Temperature Over Time"
+    assert _build_gas_chart(df).layout.title.text == "Air Quality Over Time"
+    assert (STREAMLIT_DIR / "assets" / "soundbendor_logo_darkBG.png").is_file()
+    config_text = (STREAMLIT_DIR / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    assert 'base = "dark"' in config_text

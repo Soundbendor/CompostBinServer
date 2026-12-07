@@ -21,6 +21,7 @@ COPY --chown=streamlit:streamlit ply_parser.py /code/ply_parser.py
 COPY --chown=streamlit:streamlit api_driver.py /code/api_driver.py
 COPY --chown=streamlit:streamlit streamlit.py /code/streamlit.py
 COPY --chown=streamlit:streamlit views/ /code/views/
+COPY --chown=streamlit:streamlit assets/ /code/assets/
 COPY --chown=streamlit:streamlit .streamlit/config.toml /code/.streamlit/config.toml
 
 USER streamlit

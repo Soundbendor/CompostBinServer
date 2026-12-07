@@ -7,7 +7,6 @@ import pandas as pd
 import streamlit as st
 
 from models import BinSummary, format_relative_age, format_timestamp
-from views.sidebar import format_name_source
 
 
 def _format_status_cell(bin_summary: BinSummary) -> str:
@@ -67,7 +66,6 @@ def render_fleet_overview(
             {
                 "Bin Name": b.display_name,
                 "Serial": b.device_id,
-                "Source": format_name_source(b.name_source),
                 "Online / BME688": _format_status_cell(b),
                 "Scan Count": int(b.scan_count),
                 "Latest Scan Time": latest_ts,
@@ -80,28 +78,26 @@ def render_fleet_overview(
         )
 
     fleet_df = pd.DataFrame(rows)
-    st.dataframe(fleet_df, hide_index=True, width="stretch")
+    st.caption("Click any bin row to open it in Scan Explorer.")
+    table_version = int(st.session_state.get("fleet_table_version", 0))
+    selection = st.dataframe(
+        fleet_df,
+        hide_index=True,
+        width="stretch",
+        on_select="rerun",
+        selection_mode="single-row",
+        key=f"fleet_overview_table_{table_version}",
+    )
 
-    st.divider()
-    st.markdown("**Jump to Bin**")
-    labels_by_id = {
-        b.device_id: f"{b.display_name} ({b.device_id}) — {b.scan_count:,} scans"
-        for b in bins
-    }
-    jump_col1, jump_col2 = st.columns([3, 1], vertical_alignment="bottom")
-    with jump_col1:
-        target_bin_id = st.selectbox(
-            "Jump to Bin",
-            options=[b.device_id for b in bins],
-            format_func=lambda dev_id: labels_by_id.get(dev_id, dev_id),
-            key="fleet_jump_bin_select",
-            label_visibility="collapsed",
-        )
-    with jump_col2:
-        if st.button(
-            "Jump to Bin",
-            type="primary",
-            width="stretch",
-            key="fleet_jump_bin_button",
-        ):
-            on_jump_to_bin(target_bin_id)
+    selected_rows: list[int] = []
+    if selection is not None:
+        sel_obj = getattr(selection, "selection", None)
+        if sel_obj is not None:
+            selected_rows = list(getattr(sel_obj, "rows", []) or [])
+        elif isinstance(selection, dict):
+            selected_rows = list(selection.get("selection", {}).get("rows", []) or [])
+
+    if selected_rows:
+        row_idx = int(selected_rows[0])
+        if 0 <= row_idx < len(bins):
+            on_jump_to_bin(bins[row_idx].device_id)
