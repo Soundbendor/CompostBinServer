@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-from typing import Annotated, List
+from typing import Annotated, Any, List, Optional
 
 import aiofiles
 import httpx
@@ -21,11 +21,21 @@ from src.core.database.db_driver import MongoDriver
 from src.models.compost_scan import CompostScan
 
 router = APIRouter()
-db = MongoDriver()
+_scan_db: Optional[Any] = None
 load_dotenv()
 API_KEY = os.getenv("CV_API_KEY")
 OUTPUT_DIRECTORY = "/data"
 CHUNK_SIZE = 1024 * 1024
+
+
+def get_scan_db() -> Any:
+    global _scan_db
+    auth_db = security.get_auth_db()
+    if auth_db is not None:
+        return auth_db
+    if _scan_db is None:
+        _scan_db = MongoDriver()
+    return _scan_db
 
 
 @router.post(
@@ -37,6 +47,7 @@ async def compost_scan(
     data: Annotated[CompostScan, Form()],
     background_tasks: BackgroundTasks,
     authenticated: bool = Depends(security.validate_request),
+    db: Any = Depends(get_scan_db),
 ):
 
     # Write incoming image/audio files to disk
@@ -55,7 +66,9 @@ async def compost_scan(
 
     # Dispatch image to HPC for inference
     db.push_seg_queue(data.deviceID, data.colorImage)
-    background_tasks.add_task(segment_image, data.deviceID, data.colorImage, save_dir)
+    background_tasks.add_task(
+        segment_image, data.deviceID, data.colorImage, save_dir, db
+    )
 
     # Insert record to database
     if db.insert_scan(data):
@@ -63,7 +76,13 @@ async def compost_scan(
     raise HTTPException(status_code=500, detail="Failed to add database record")
 
 
-def segment_image(device_id: str, img_name: str, output_dir: str) -> bool:
+def segment_image(
+    device_id: str,
+    img_name: str,
+    output_dir: str,
+    db: Optional[Any] = None,
+) -> bool:
+    db = db or get_scan_db()
     endpoint = "http://cn-m-1.hpc.engr.oregonstate.edu:34880/api/model/predict"
     # Handle case where file does not exist
     try:

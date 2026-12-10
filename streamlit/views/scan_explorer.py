@@ -36,19 +36,15 @@ _MISSING_MEDIA_MESSAGE = "Not captured for this scan"
 
 
 def _trigger_badge_text(user_trigger: Optional[bool]) -> str:
-    if user_trigger is True:
-        return "Lid-Triggered Drop"
     if user_trigger is False:
         return "Scheduled Scan"
-    return "Legacy Scan"
+    return "Lid-Triggered Drop"
 
 
 def _trigger_short_tag(user_trigger: Optional[bool]) -> str:
-    if user_trigger is True:
-        return "Lid"
     if user_trigger is False:
         return "Sched"
-    return "Legacy"
+    return "Lid"
 
 
 def _format_quick_jump_label(scan: ScanRecord, tz_name: str) -> str:
@@ -500,7 +496,7 @@ def render_scan_explorer(
         return None
 
     if trigger_filter == "Lid-Triggered":
-        filtered_items = [s for s in scan_page.items if s.user_trigger is True]
+        filtered_items = [s for s in scan_page.items if s.user_trigger is not False]
     elif trigger_filter == "Scheduled":
         filtered_items = [s for s in scan_page.items if s.user_trigger is False]
     else:

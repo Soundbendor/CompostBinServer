@@ -19,7 +19,6 @@ class CompostScan(BaseModel):
     co2_eq: float
     tvoc: float
     transcription: str
-    userTrigger: bool
     deviceID: Annotated[str, "rPi Serial Number"]
     commitID: Optional[Annotated[str, "Git Commit version of the current bucket"]]
     balena_uuid: Optional[Annotated[str, "OpenBalena device UUID"]] = None
@@ -28,5 +27,5 @@ class CompostScan(BaseModel):
     @classmethod
     def validate_to_json(cls, value):
         if isinstance(value, str):
-            return cls(**json.loads(value))
+            return json.loads(value)
         return value

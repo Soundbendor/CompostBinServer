@@ -522,6 +522,47 @@ def test_legacy_alias_sidebar_and_missing_404_modalities_render_gracefully(monke
     assert info_messages.count("Not captured for this scan") >= 2
     assert any("No voice transcription captured" in c.value for c in at.caption)
 
+    # Omitted userTrigger (None) is treated as Lid-Triggered (included in Lid-Triggered filter)
+    trigger_select = next(
+        s for s in at.selectbox if s.key == "explorer_trigger_filter"
+    )
+    trigger_select.set_value("Lid-Triggered").run(timeout=15)
+    assert not at.exception
+    assert any("Lid-Triggered" in m.value for m in at.markdown)
+    assert not any("No lid-triggered scans found" in box.value for box in at.info)
+
+
+def test_omitted_user_trigger_defaults_to_lid_triggered_labels():
+    from views.scan_explorer import (
+        _format_quick_jump_label,
+        _trigger_badge_text,
+        _trigger_short_tag,
+    )
+
+    assert _trigger_badge_text(None) == "Lid-Triggered Drop"
+    assert _trigger_badge_text(True) == "Lid-Triggered Drop"
+    assert _trigger_badge_text(False) == "Scheduled Scan"
+
+    assert _trigger_short_tag(None) == "Lid"
+    assert _trigger_short_tag(True) == "Lid"
+    assert _trigger_short_tag(False) == "Sched"
+
+    now = datetime.now(timezone.utc)
+    omitted_scan = _sample_scan(
+        device_id="0000000000000099",
+        color_image="colorImage_2026-04-10--09-15-00.jpg",
+        depth_image=None,
+        heatmap_image=None,
+        topology_map=None,
+        transcription="apple peel",
+        user_trigger=None,
+        capture_dt=now,
+        created_dt=now,
+        annotated=False,
+        app_annotation=[],
+    )
+    assert "[Lid]" in _format_quick_jump_label(omitted_scan, "UTC")
+
 
 def test_empty_fleet_and_empty_bin_render_without_exception(monkeypatch):
     # Case 1: zero bins in fleet
