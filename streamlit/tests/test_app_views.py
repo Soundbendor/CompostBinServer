@@ -121,7 +121,6 @@ def _sample_scan(
     depth_image: Optional[str] = "depthImage_2026-05-01--18-30-00.jpg",
     heatmap_image: Optional[str] = "heatmapImage_2026-05-01--18-30-00.jpg",
     topology_map: Optional[str] = "topologyMap_2026-05-01--18-30-00.ply",
-    voice_recording: Optional[str] = "voiceRecording_2026-05-01--18-30-00.wav",
     transcription: str = "Two banana peels and coffee grounds",
     has_custom_transcription: bool = False,
     user_trigger: Optional[bool] = True,
@@ -151,7 +150,6 @@ def _sample_scan(
         depth_image=depth_image,
         heatmap_image=heatmap_image,
         topology_map=topology_map,
-        voice_recording=voice_recording,
         weight_delta=weight_delta,
         total_weight=total_weight,
         temperature=23.5,
@@ -173,7 +171,6 @@ def _sample_scan(
         raw={
             "deviceID": device_id,
             "colorImage": color_image,
-            "voiceRecording": voice_recording,
             "transcription": transcription,
         },
     )
@@ -304,7 +301,8 @@ def test_authenticated_three_tab_render_lazy_ply_and_no_wav_fetch(monkeypatch):
     all_markdown = [m.value for m in at.markdown]
     all_captions = [c.value for c in at.caption]
     assert any("Two banana peels and coffee grounds" in m for m in all_markdown)
-    assert any("On-Device Whisper" in c for c in all_captions)
+    assert any("On-Device ASR" in c for c in all_captions)
+    assert not any("voiceRecording" in c for c in all_captions)
     assert not any("Trigger:" in c for c in all_captions)
     assert not any(c.startswith("UTC:") for c in all_captions)
     assert not any("Ingested:" in c for c in all_captions)

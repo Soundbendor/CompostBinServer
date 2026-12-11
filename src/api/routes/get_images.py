@@ -29,7 +29,12 @@ def get_images(
 
     resolved_files = []
     for img_name in image_names:
-        file_path = security.resolve_safe_media_path(STORAGE_DIR, deviceID, img_name)
+        file_path = security.resolve_safe_media_path(
+            STORAGE_DIR,
+            deviceID,
+            img_name,
+            allowed_extensions=security.ALLOWED_SCAN_MEDIA_EXTENSIONS,
+        )
         if not file_path.is_file():
             raise HTTPException(
                 status_code=404,

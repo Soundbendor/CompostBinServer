@@ -226,10 +226,14 @@ def test_compost_scan_accepts_optional_balena_uuid_and_preserves_legacy_payload(
 
     legacy_scan = CompostScan(**base_payload)
     assert legacy_scan.balena_uuid is None
+    assert "voiceRecording" not in legacy_scan.model_dump(mode="json")
 
     new_payload = dict(base_payload, balena_uuid="0123456789abcdef0123456789abcdef")
+    new_payload.pop("voiceRecording", None)
+    new_payload.pop("userTrigger", None)
     new_scan = CompostScan(**new_payload)
     assert new_scan.balena_uuid == "0123456789abcdef0123456789abcdef"
+    assert "voiceRecording" not in new_scan.model_dump(mode="json")
 
 
 # ---------------------------------------------------------------------------
@@ -763,12 +767,11 @@ def test_get_image_info_additive_projection_and_legacy_parity(monkeypatch):
         "deviceID",
         "annotated",
     }
-    # Additive parity keys included
+    # Additive parity keys included (voiceRecording intentionally omitted for privacy)
     additive_keys = {
         "depthImage",
         "heatmapImage",
         "topologyMap",
-        "voiceRecording",
         "userTrigger",
         "createdAt",
         "lastModified",
@@ -779,10 +782,12 @@ def test_get_image_info_additive_projection_and_legacy_parity(monkeypatch):
     assert legacy_keys.issubset(item.keys())
     assert additive_keys.issubset(item.keys())
     assert "_id" not in item
+    assert "voiceRecording" not in item
     assert "unprojected_internal_field" not in item
 
     projection = fake_client["compost_bin_dev"]["compost_entries"].last_projection
     assert projection["_id"] == 0
+    assert "voiceRecording" not in projection
     for key in legacy_keys | additive_keys:
         assert projection[key] == 1
 
@@ -801,6 +806,7 @@ def media_route_harness(tmp_path, monkeypatch):
     (device_dir / "colorImage_2026-01-02--03-04-05.jpg").write_bytes(b"\xff\xd8\xffdemo-jpg")
     (device_dir / "heatmapImage_2026-01-02--03-04-05.png").write_bytes(b"\x89PNGdemo-png")
     (device_dir / "topologyMap_2026-01-02--03-04-05.ply").write_bytes(b"ply\nformat ascii 1.0\n")
+    (device_dir / "downsampledAudio_2026-01-02--03-04-05.wav").write_bytes(b"RIFFdemo-wav")
 
     secret_file = tmp_path / "secret.txt"
     secret_file.write_text("TOP_SECRET_VALUE", encoding="utf-8")
@@ -880,6 +886,21 @@ def test_media_rejects_path_traversal_and_symlink_escape(media_route_harness, ur
     resp = client.get(url_path, headers=headers)
     assert resp.status_code == 400
     assert b"TOP_SECRET_VALUE" not in resp.content
+
+
+@pytest.mark.parametrize(
+    "audio_name",
+    [
+        "downsampledAudio_2026-01-02--03-04-05.wav",
+        "voiceRecording_2026-01-02--03-04-05.WAV",
+        "nonexistent_speech.mp3",
+    ],
+)
+def test_media_blocks_audio_downloads_even_when_file_exists(media_route_harness, audio_name):
+    client, headers = media_route_harness
+    resp = client.get(f"/api/media/fixture-device-0001/{audio_name}", headers=headers)
+    assert resp.status_code == 400
+    assert b"RIFFdemo-wav" not in resp.content
 
 
 # ---------------------------------------------------------------------------

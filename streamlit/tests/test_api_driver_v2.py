@@ -279,6 +279,7 @@ def test_build_scan_bundle_zip_skips_404_and_omits_wav_audio(tmp_path):
         assert zf.read("topologyMap_2026-05-01--10-20-30.ply") == b"ply-bytes"
         meta = json.loads(zf.read("scan_metadata.json").decode("utf-8"))
         assert meta["transcription"] == "apple scraps"
+        assert "voiceRecording" not in meta
         assert "depthImage_2026-05-01--10-20-30.png" not in meta["bundle_included_files"]
 
 

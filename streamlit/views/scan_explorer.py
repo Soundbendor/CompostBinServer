@@ -292,7 +292,7 @@ def _render_sensor_column(scan: ScanRecord, tz_name: str) -> None:
             provenance = (
                 "Edited in Mobile App"
                 if scan.has_custom_transcription
-                else "On-Device Whisper"
+                else "On-Device ASR"
             )
             st.caption(f"Source: {provenance}")
         else:
@@ -346,7 +346,6 @@ def _render_sensor_column(scan: ScanRecord, tz_name: str) -> None:
             "depthImage": scan.depth_image,
             "heatmapImage": scan.heatmap_image,
             "topologyMap": scan.topology_map,
-            "voiceRecording": scan.voice_recording,
             "deviceID": scan.device_id,
             "balena_uuid": scan.balena_uuid,
             "createdAt": format_timestamp(scan.created_at, tz_name),

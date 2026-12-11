@@ -313,7 +313,6 @@ class ScanRecord:
     depth_image: Optional[str] = None
     heatmap_image: Optional[str] = None
     topology_map: Optional[str] = None
-    voice_recording: Optional[str] = None
     weight_delta: Optional[float] = None
     total_weight: Optional[float] = None
     temperature: Optional[float] = None
@@ -337,6 +336,7 @@ class ScanRecord:
     @classmethod
     def from_api_dict(cls, data: Mapping[str, Any]) -> ScanRecord:
         raw_dict = dict(data)
+        raw_dict.pop("voiceRecording", None)
         color_image = _as_optional_str(data.get("colorImage")) or ""
         raw_transcription = data.get("transcription")
         transcription = (
@@ -360,7 +360,6 @@ class ScanRecord:
             depth_image=_as_optional_str(data.get("depthImage")),
             heatmap_image=_as_optional_str(data.get("heatmapImage")),
             topology_map=_as_optional_str(data.get("topologyMap")),
-            voice_recording=_as_optional_str(data.get("voiceRecording")),
             weight_delta=_as_optional_float(data.get("weight_delta")),
             total_weight=_as_optional_float(data.get("total_weight")),
             temperature=_as_optional_float(data.get("temperature")),

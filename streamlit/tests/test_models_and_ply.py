@@ -170,7 +170,8 @@ def test_scan_record_from_api_dict_full_and_malformed():
     assert full.depth_image == "depthImage_2026-04-15--12-34-56.png"
     assert full.heatmap_image == "heatmapImage_2026-04-15--12-34-56.png"
     assert full.topology_map == "topologyMap_2026-04-15--12-34-56.ply"
-    assert full.voice_recording == "voiceRecording_2026-04-15--12-34-56.wav"
+    assert not hasattr(full, "voice_recording")
+    assert "voiceRecording" not in full.raw
     assert full.transcription == "coffee grounds and banana peel"
     assert full.has_custom_transcription is True
     assert full.user_trigger is True

@@ -466,6 +466,7 @@ class APIDriver:
                     "balena_uuid": scan.balena_uuid,
                 }
             )
+            metadata.pop("voiceRecording", None)
             metadata["bundle_included_files"] = included_files
             zf.writestr(
                 "scan_metadata.json",

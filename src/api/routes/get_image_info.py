@@ -43,7 +43,6 @@ def get_image_info(
             "depthImage": 1,
             "heatmapImage": 1,
             "topologyMap": 1,
-            "voiceRecording": 1,
             "segmentImage": 1,
             "segmentResults": 1,
             "weight_delta": 1,

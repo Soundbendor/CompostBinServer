@@ -20,6 +20,25 @@ from src.core.messages import (
     AUTH_REQ,
     NO_API_KEY,
 )
+from src.models.compost_scan import ALLOWED_SCAN_MEDIA_EXTENSIONS
+
+ALLOWED_DETECTION_EXTENSIONS = frozenset({".json"})
+AUDIO_FILE_EXTENSIONS = frozenset(
+    {
+        ".wav",
+        ".mp3",
+        ".flac",
+        ".ogg",
+        ".m4a",
+        ".aac",
+        ".opus",
+        ".pcm",
+        ".webm",
+        ".wma",
+        ".aif",
+        ".aiff",
+    }
+)
 
 logger = logging.getLogger(__name__)
 
@@ -162,7 +181,24 @@ def validate_request(device_key: Optional[str] = Security(api_device_key)) -> bo
 _SAFE_MEDIA_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
-def resolve_safe_media_path(storage_dir: str, device_id: str, file_name: str) -> Path:
+def is_audio_upload(filename: Optional[str], content_type: Optional[str] = None) -> bool:
+    """Return True if an uploaded file appears to be audio by extension or MIME type."""
+    if isinstance(content_type, str) and content_type.strip().lower().startswith("audio/"):
+        return True
+    if isinstance(filename, str):
+        suffix = Path(filename.strip()).suffix.lower()
+        if suffix in AUDIO_FILE_EXTENSIONS:
+            return True
+    return False
+
+
+def resolve_safe_media_path(
+    storage_dir: str,
+    device_id: str,
+    file_name: str,
+    *,
+    allowed_extensions: Optional[frozenset[str]] = None,
+) -> Path:
     """Validate device_id and file_name and resolve strictly inside storage_dir."""
     if (
         not isinstance(device_id, str)
@@ -175,6 +211,15 @@ def resolve_safe_media_path(storage_dir: str, device_id: str, file_name: str) ->
         raise HTTPException(
             status_code=HTTP_400_BAD_REQUEST,
             detail="Invalid device ID or filename.",
+        )
+
+    if (
+        allowed_extensions is not None
+        and Path(file_name).suffix.lower() not in allowed_extensions
+    ):
+        raise HTTPException(
+            status_code=HTTP_400_BAD_REQUEST,
+            detail="Unsupported media file type.",
         )
 
     root = Path(storage_dir).resolve()

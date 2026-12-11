@@ -29,7 +29,12 @@ def get_media_file(
     file_name: str,
     authenticated: bool = Depends(security.validate_request),
 ) -> FileResponse:
-    file_path = security.resolve_safe_media_path(STORAGE_DIR, deviceID, file_name)
+    file_path = security.resolve_safe_media_path(
+        STORAGE_DIR,
+        deviceID,
+        file_name,
+        allowed_extensions=security.ALLOWED_SCAN_MEDIA_EXTENSIONS,
+    )
     if not file_path.is_file():
         raise HTTPException(
             status_code=404,

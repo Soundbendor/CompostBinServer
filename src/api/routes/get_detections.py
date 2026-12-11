@@ -18,7 +18,12 @@ def get_detections(
     device_id: str,
     authenticated: bool = Depends(security.validate_request),
 ):
-    path = security.resolve_safe_media_path(STORAGE_DIR, device_id, file_name)
+    path = security.resolve_safe_media_path(
+        STORAGE_DIR,
+        device_id,
+        file_name,
+        allowed_extensions=security.ALLOWED_DETECTION_EXTENSIONS,
+    )
     if not path.is_file():
         raise HTTPException(
             status_code=404,

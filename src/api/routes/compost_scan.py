@@ -50,19 +50,49 @@ async def compost_scan(
     db: Any = Depends(get_scan_db),
 ):
 
-    # Write incoming image/audio files to disk
-    save_dir = f"{OUTPUT_DIRECTORY}/{data.deviceID}"
+    # Validate declared visual/spatial media paths before writing anything to disk.
+    expected_files = (
+        data.colorImage,
+        data.depthImage,
+        data.heatmapImage,
+        data.topologyMap,
+    )
+    validated_targets = {
+        name: security.resolve_safe_media_path(
+            OUTPUT_DIRECTORY,
+            data.deviceID,
+            name,
+            allowed_extensions=security.ALLOWED_SCAN_MEDIA_EXTENSIONS,
+        )
+        for name in expected_files
+    }
+    save_dir = str(next(iter(validated_targets.values())).parent)
     os.makedirs(save_dir, exist_ok=True)
-    # Assume on database side filename is configured with timestamp
 
-    # Asynchronously write files to disk
-    for file in files:
-        # with open(f"{save_dir}/{file.filename}", "wb") as out_file:
-        #     out_file.write(file.file.read())
-        path = f"{save_dir}/{file.filename}"
-        async with aiofiles.open(path, "wb") as out_file:
-            while chunk := await file.read(CHUNK_SIZE):
-                await out_file.write(chunk)
+    # Asynchronously write validated visual/spatial files to disk.
+    # Discard any legacy speech audio uploads without persisting them.
+    try:
+        for file in files:
+            filename = (file.filename or "").strip()
+            if filename not in validated_targets:
+                if security.is_audio_upload(filename, file.content_type):
+                    logging.warning(
+                        "Discarding uploaded speech audio file for device %s.",
+                        data.deviceID,
+                    )
+                    continue
+                raise HTTPException(
+                    status_code=400,
+                    detail="Unexpected or unsupported uploaded file.",
+                )
+
+            target_path = validated_targets[filename]
+            async with aiofiles.open(str(target_path), "wb") as out_file:
+                while chunk := await file.read(CHUNK_SIZE):
+                    await out_file.write(chunk)
+    finally:
+        for file in files:
+            await file.close()
 
     # Dispatch image to HPC for inference
     db.push_seg_queue(data.deviceID, data.colorImage)

@@ -18,6 +18,7 @@ def media_harness(tmp_path, monkeypatch):
     device_dir.mkdir(parents=True)
 
     (device_dir / "colorImage_2026-01-02--03-04-05.jpg").write_bytes(b"\xff\xd8\xffdemo-jpg")
+    (device_dir / "downsampledAudio_2026-01-02--03-04-05.wav").write_bytes(b"RIFFdemo-wav")
     nested = json.dumps({"apple": {"confidence": 0.94}})
     (device_dir / "labels_2026-01-02--03-04-05.json").write_text(
         json.dumps(nested), encoding="utf-8"
@@ -93,6 +94,22 @@ def test_get_images_returns_404_when_file_missing(media_harness):
         json=["colorImage_2026-01-02--99-99-99.jpg"],
     )
     assert resp.status_code == 404
+
+
+def test_get_images_blocks_audio_files_even_when_present(media_harness):
+    client, headers = media_harness
+    for audio_name in (
+        "downsampledAudio_2026-01-02--03-04-05.wav",
+        "missing_audio.wav",
+    ):
+        resp = client.post(
+            "/api/get_images",
+            params={"deviceID": "fixture-device-0001"},
+            headers=headers,
+            json=[audio_name],
+        )
+        assert resp.status_code == 400
+        assert b"RIFFdemo-wav" not in resp.content
 
 
 def test_get_images_returns_valid_zip_for_safe_filename(media_harness):

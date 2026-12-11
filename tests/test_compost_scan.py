@@ -60,7 +60,6 @@ def _make_scan_payload(**overrides):
         "depthImage": "depthImage_2026-01-02--03-04-05.jpg",
         "heatmapImage": "heatmap_2026-01-02--03-04-05.jpg",
         "topologyMap": "depth_2026-01-02--03-04-05.ply",
-        "voiceRecording": "downsampledAudio_2026-01-02--03-04-05.wav",
         "total_weight": 1250.5,
         "weight_delta": 42.25,
         "temperature": 24.5,
@@ -115,9 +114,10 @@ def _load_compost_scan_route_module(monkeypatch):
     return importlib.import_module("src.api.routes.compost_scan")
 
 
-def test_compost_scan_accepts_payload_without_user_trigger():
+def test_compost_scan_accepts_payload_without_user_trigger_or_voice_recording():
     payload = _make_scan_payload()
     assert "userTrigger" not in CompostScan.model_fields
+    assert "voiceRecording" not in CompostScan.model_fields
 
     from_dict = CompostScan.model_validate(payload)
     from_json = CompostScan.model_validate(json.dumps(payload))
@@ -129,19 +129,42 @@ def test_compost_scan_accepts_payload_without_user_trigger():
     assert dumped["commitID"] is None
     assert dumped["balena_uuid"] == payload["balena_uuid"]
     assert "userTrigger" not in dumped
+    assert "voiceRecording" not in dumped
 
 
-@pytest.mark.parametrize("legacy_user_trigger", [True, False])
-def test_compost_scan_ignores_legacy_user_trigger_from_older_firmware(
-    legacy_user_trigger,
+@pytest.mark.parametrize(
+    "legacy_extras",
+    [
+        {"userTrigger": True},
+        {"userTrigger": False},
+        {"voiceRecording": "downsampledAudio_2026-01-02--03-04-05.wav"},
+        {
+            "userTrigger": True,
+            "voiceRecording": "downsampledAudio_2026-01-02--03-04-05.wav",
+        },
+    ],
+)
+def test_compost_scan_ignores_legacy_user_trigger_and_voice_recording_from_older_firmware(
+    legacy_extras,
 ):
-    payload = _make_scan_payload(userTrigger=legacy_user_trigger)
+    payload = _make_scan_payload(**legacy_extras)
     parsed = CompostScan.model_validate(json.dumps(payload))
     dumped = parsed.model_dump(mode="json")
 
     assert dumped["colorImage"] == payload["colorImage"]
     assert dumped["deviceID"] == payload["deviceID"]
     assert "userTrigger" not in dumped
+    assert "voiceRecording" not in dumped
+
+
+@pytest.mark.parametrize(
+    "field_name", ["colorImage", "depthImage", "heatmapImage", "topologyMap"]
+)
+def test_compost_scan_rejects_audio_extension_in_visual_fields(field_name):
+    payload = _make_scan_payload(**{field_name: "downsampledAudio_2026-01-02--03-04-05.wav"})
+
+    with pytest.raises(ValidationError):
+        CompostScan.model_validate(json.dumps(payload))
 
 
 @pytest.mark.parametrize("missing_field", ["colorImage", "transcription", "deviceID"])
@@ -207,7 +230,6 @@ def test_compost_scan_handler_accepts_payload_without_user_trigger(
         payload["depthImage"],
         payload["heatmapImage"],
         payload["topologyMap"],
-        payload["voiceRecording"],
     ]
     uploads = [
         UploadFile(filename=name, file=io.BytesIO(f"synthetic-{name}".encode("utf-8")))
@@ -238,17 +260,107 @@ def test_compost_scan_handler_accepts_payload_without_user_trigger(
     entries = fake_client["compost_bin_dev"]["compost_entries"].docs
     assert len(entries) == 1
     assert "userTrigger" not in entries[0]
+    assert "voiceRecording" not in entries[0]
     assert len(background_tasks.tasks) == 1
     assert background_tasks.tasks[0].func is route_module.segment_image
+
+
+def test_compost_scan_handler_discards_legacy_wav_without_writing_to_disk(
+    monkeypatch, tmp_path
+):
+    route_module = _load_compost_scan_route_module(monkeypatch)
+    monkeypatch.setattr(route_module, "OUTPUT_DIRECTORY", str(tmp_path))
+
+    fake_client = FakeMongoClient()
+    driver = MongoDriver(client=fake_client)
+
+    legacy_wav_name = "downsampledAudio_2026-01-02--03-04-05.wav"
+    payload = _make_scan_payload(voiceRecording=legacy_wav_name)
+    scan = CompostScan.model_validate(json.dumps(payload))
+    visual_names = [
+        payload["colorImage"],
+        payload["depthImage"],
+        payload["heatmapImage"],
+        payload["topologyMap"],
+    ]
+    uploads = [
+        UploadFile(filename=name, file=io.BytesIO(f"synthetic-{name}".encode("utf-8")))
+        for name in [*visual_names, legacy_wav_name]
+    ]
+    background_tasks = BackgroundTasks()
+
+    result = asyncio.run(
+        route_module.compost_scan(
+            files=uploads,
+            data=scan,
+            background_tasks=background_tasks,
+            authenticated=True,
+            db=driver,
+        )
+    )
+
+    assert result == {"status": True, "databaseInsert": True}
+    device_dir = tmp_path / payload["deviceID"]
+    assert sorted(p.name for p in device_dir.iterdir()) == sorted(visual_names)
+    assert not (device_dir / legacy_wav_name).exists()
+
+    entries = fake_client["compost_bin_dev"]["compost_entries"].docs
+    assert len(entries) == 1
+    assert "voiceRecording" not in entries[0]
+
+
+def test_compost_scan_handler_rejects_unexpected_non_audio_files_and_traversal(
+    monkeypatch, tmp_path
+):
+    from fastapi import HTTPException
+
+    route_module = _load_compost_scan_route_module(monkeypatch)
+    monkeypatch.setattr(route_module, "OUTPUT_DIRECTORY", str(tmp_path))
+
+    fake_client = FakeMongoClient()
+    driver = MongoDriver(client=fake_client)
+
+    payload = _make_scan_payload()
+    scan = CompostScan.model_validate(json.dumps(payload))
+    uploads = [
+        UploadFile(filename="../escape.jpg", file=io.BytesIO(b"bad")),
+    ]
+
+    with pytest.raises(HTTPException) as exc_info:
+        asyncio.run(
+            route_module.compost_scan(
+                files=uploads,
+                data=scan,
+                background_tasks=BackgroundTasks(),
+                authenticated=True,
+                db=driver,
+            )
+        )
+    assert exc_info.value.status_code == 400
+    assert not (tmp_path / "escape.jpg").exists()
 
 
 @pytest.mark.skipif(
     not (_HAS_AIOFILES and _HAS_MULTIPART),
     reason="aiofiles and python-multipart are required for full HTTP multipart TestClient test",
 )
-@pytest.mark.parametrize("extra_fields", [{}, {"userTrigger": True}, {"userTrigger": False}])
+@pytest.mark.parametrize(
+    "extra_fields,include_legacy_wav",
+    [
+        ({}, False),
+        ({"userTrigger": True}, False),
+        ({"voiceRecording": "downsampledAudio_2026-01-02--03-04-05.wav"}, True),
+        (
+            {
+                "userTrigger": False,
+                "voiceRecording": "downsampledAudio_2026-01-02--03-04-05.wav",
+            },
+            True,
+        ),
+    ],
+)
 def test_scan_http_endpoint_accepts_new_and_legacy_multipart_payloads(
-    monkeypatch, tmp_path, extra_fields
+    monkeypatch, tmp_path, extra_fields, include_legacy_wav
 ):
     route_module = _load_compost_scan_route_module(monkeypatch)
     monkeypatch.setattr(route_module, "OUTPUT_DIRECTORY", str(tmp_path))
@@ -271,12 +383,22 @@ def test_scan_http_endpoint_accepts_new_and_legacy_multipart_payloads(
         payload["depthImage"],
         payload["heatmapImage"],
         payload["topologyMap"],
-        payload["voiceRecording"],
     ]
     multipart_files = [
         ("files", (name, f"synthetic-{name}".encode("utf-8"), "application/octet-stream"))
         for name in file_names
     ]
+    if include_legacy_wav:
+        multipart_files.append(
+            (
+                "files",
+                (
+                    "downsampledAudio_2026-01-02--03-04-05.wav",
+                    b"RIFFsynthetic-wav",
+                    "audio/wav",
+                ),
+            )
+        )
 
     try:
         client = TestClient(app)
@@ -291,6 +413,10 @@ def test_scan_http_endpoint_accepts_new_and_legacy_multipart_payloads(
 
     assert resp.status_code == 200
     assert resp.json() == {"status": True, "databaseInsert": True}
+    device_dir = tmp_path / payload["deviceID"]
+    assert sorted(p.name for p in device_dir.iterdir()) == sorted(file_names)
+    assert not any(p.suffix == ".wav" for p in device_dir.iterdir())
     entries = fake_client["compost_bin_dev"]["compost_entries"].docs
     assert len(entries) == 1
     assert "userTrigger" not in entries[0]
+    assert "voiceRecording" not in entries[0]
